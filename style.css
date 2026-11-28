@@ -130,13 +130,6 @@ h1 {
   line-height: 1.8;
 }
 
-.awakening {
-  margin: 11px 0 0;
-  color: rgba(195, 216, 213, .72);
-  font-size: clamp(.62rem, 2.7vw, .74rem);
-  letter-spacing: .12em;
-}
-
 .menu { display: grid; justify-items: center; gap: 14px; }
 .menu-button {
   position: relative;

@@ -50,7 +50,7 @@
     } catch (error) {
       console.warn('Could not write Souldiers save data.', error);
     }
-    showJourney('Starting New Journey...');
+    showJourney('From stillness, a first light stirs.');
   }
 
   function showJourney(message) {
