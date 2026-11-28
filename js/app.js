@@ -27,6 +27,8 @@
   const colors = { primaryColor: 'Red', secondaryColor: 'Blue' };
   let particles = [];
   let animationFrame = 0;
+  let viewportWidth = 0;
+  let viewportHeight = 0;
 
   function readSaveData() {
     try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; }
@@ -74,26 +76,26 @@
     const save = readSaveData();
     const character = save && (save.activeCharacter || save.characters?.find((entry) => entry.id === save.activeCharacterId) || save.characters?.[0]);
     const caption = character
-      ? `${character.name} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
+      ? `${character.name} · ${character.role === 'prince' ? 'Prince' : 'Level ' + character.level} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
       : '';
     showJourney('Loading Saved Soul...', caption);
   }
-  function colorClass(value) { return String(value).toLowerCase(); }
   function updatePreview() {
     const name = nameInput.value.trim() || 'Nameless Soul';
     const stats = calculateStats(1, 1);
     previewName.textContent = name;
     previewTraits.textContent = `${colors.primaryColor} primary · ${colors.secondaryColor} secondary`;
     statHp.textContent = stats.hp; statAttack.textContent = stats.attack; statDefense.textContent = stats.defense;
-    tokenPreview.className = `avatar-preview primary-${colorClass(colors.primaryColor)} secondary-${colorClass(colors.secondaryColor)} rank-prince`;
+    tokenPreview.className = `avatar-preview primary-${colors.primaryColor.toLowerCase()} secondary-${colors.secondaryColor.toLowerCase()} rank-prince`;
     tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} primary and ${colors.secondaryColor} secondary colors`);
-    tokenPreview.innerHTML = renderCharacterToken({ rank: 'Prince' });
+    tokenPreview.innerHTML = renderCharacterToken({ rank: 'Prince', primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor });
   }
   document.querySelectorAll('.trait-group').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('.choice');
       if (!button || !COLORS.includes(button.dataset.value)) return;
       const trait = group.dataset.trait;
+      if (trait !== 'primaryColor' && trait !== 'secondaryColor') return;
       colors[trait] = button.dataset.value;
       group.querySelectorAll('.choice').forEach((option) => {
         const selected = option === button;
@@ -112,8 +114,7 @@
     });
     const initialSoldier = createCharacterEntity({
       name: `${prince.name}'s Guard`, role: 'soldier', unlocked: true,
-      appearance: { primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor },
-      level: 1, xp: 0, soulLevel: 1, soulXp: 0
+      appearance: { ...colors }, level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
     const army = createArmyHierarchy(prince, initialSoldier);
     const save = {
@@ -149,22 +150,25 @@
   });
 
   function createParticle(randomY = false) {
-    return { x: Math.random() * window.innerWidth, y: randomY ? Math.random() * window.innerHeight : window.innerHeight + 8, radius: .5 + Math.random() * 1.5, speed: .12 + Math.random() * .34, drift: (Math.random() - .5) * .22, alpha: .12 + Math.random() * .4, phase: Math.random() * Math.PI * 2 };
+    return { x: Math.random() * viewportWidth, y: randomY ? Math.random() * viewportHeight : viewportHeight + 8, radius: .5 + Math.random() * 1.5, speed: .12 + Math.random() * .34, drift: (Math.random() - .5) * .22, alpha: .12 + Math.random() * .4, phase: Math.random() * Math.PI * 2 };
   }
   function resizeCanvas() {
+    const bounds = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * ratio); canvas.height = Math.floor(window.innerHeight * ratio);
-    canvas.style.width = `${window.innerWidth}px`; canvas.style.height = `${window.innerHeight}px`;
+    viewportWidth = Math.max(1, bounds.width || document.documentElement.clientWidth);
+    viewportHeight = Math.max(1, bounds.height || document.documentElement.clientHeight);
+    canvas.width = Math.floor(viewportWidth * ratio);
+    canvas.height = Math.floor(viewportHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(window.innerWidth / 9))) }, () => createParticle(true));
+    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(viewportWidth / 9))) }, () => createParticle(true));
   }
   function drawParticles(time = 0) {
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    context.clearRect(0, 0, viewportWidth, viewportHeight);
     for (const particle of particles) {
       particle.y -= particle.speed; particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
       if (particle.y < -8) Object.assign(particle, createParticle(false));
-      if (particle.x < -8) particle.x = window.innerWidth + 8;
-      if (particle.x > window.innerWidth + 8) particle.x = -8;
+      if (particle.x < -8) particle.x = viewportWidth + 8;
+      if (particle.x > viewportWidth + 8) particle.x = -8;
       context.beginPath(); context.fillStyle = `rgba(174,225,228,${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
       context.shadowBlur = 9; context.shadowColor = 'rgba(125,214,222,.7)'; context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2); context.fill();
     }
@@ -175,5 +179,6 @@
   resizeCanvas();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) animationFrame = window.requestAnimationFrame(drawParticles);
   window.addEventListener('resize', resizeCanvas, { passive: true });
+  window.visualViewport?.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('pagehide', () => window.cancelAnimationFrame(animationFrame), { once: true });
 })();

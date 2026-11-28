@@ -1,10 +1,10 @@
-/* Keep the document and decorative layers edge-to-edge in mobile browser viewports. */
+/* Edge-to-edge page and decorative layers for mobile browser viewports. */
 html,
 body {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   min-width: 100%;
   min-height: 100%;
   margin: 0;
@@ -22,8 +22,9 @@ body {
 .atmosphere {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  display: block;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
 }
@@ -33,4 +34,4 @@ body {
   .atmosphere { height: 100dvh; }
 }
 
-#spectralCanvas { display: block; }
+#spectralCanvas { z-index: 0; }

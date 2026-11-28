@@ -21,14 +21,35 @@
   box-shadow: inset 0 0 24px rgba(164,216,223,.025),0 0 20px rgba(164,216,223,.035);
 }
 .character-preview::after { width:104px; height:104px; border-color:rgba(164,216,223,.08); transform:translate(-50%,-50%); border-radius:50%; }
+
+/* A full-width flex mount prevents grid/layout rules from shifting the token. */
 .character-preview #character-token-preview {
-  --primary-fill:#8c3438; --primary-light:#bd6867; --primary-shadow:#351c23;
-  --secondary-fill:#345a79; --secondary-light:#7298b1; --secondary-shadow:#172632; --secondary-accent:#49677d;
-  position:relative; z-index:1; display:flex; align-items:center; justify-content:center;
-  width:144px; height:144px; min-width:144px; min-height:144px; margin:0 auto 8px;
-  overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; flex:none;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 144px;
+  min-height: 144px;
+  margin: 0 auto 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-.character-preview #character-token-preview .tactical-token { display:block; width:124px; height:124px; max-width:none; overflow:visible; flex:none; filter:drop-shadow(0 0 9px rgba(127,207,211,.2)); }
+.character-preview #character-token-preview .tactical-token {
+  display: block;
+  width: 124px;
+  height: 124px;
+  max-width: none;
+  margin: 0 auto;
+  overflow: visible;
+  flex: none;
+  transform: none;
+  filter: drop-shadow(0 0 9px rgba(127,207,211,.2));
+}
 .character-preview .token-shadow { fill:rgba(0,0,0,.52); }
 .character-preview .token-outer-rim { fill:rgba(8,13,15,.92); stroke-width:5; }
 .character-preview .token-ring { fill:none; stroke-width:2.2; }
@@ -47,27 +68,8 @@
 .character-preview .token-embers { fill:#c6e8e5; filter:drop-shadow(0 0 4px rgba(170,231,231,.85)); }
 .character-preview .ember { animation:token-drift 4.8s ease-in-out infinite alternate; }
 .character-preview .ember-b { animation-delay:-1.6s; }.character-preview .ember-c { animation-delay:-3.2s; }.character-preview .ember-d { animation-delay:-.8s; }.character-preview .ember-e { animation-delay:-2.4s; }.character-preview .ember-f { animation-delay:-4s; }
-.character-preview .primary-red { --primary-fill:#8c3438; --primary-light:#bd6867; --primary-shadow:#351c23; }
-.character-preview .primary-blue { --primary-fill:#345a79; --primary-light:#7298b1; --primary-shadow:#172632; }
-.character-preview .primary-green { --primary-fill:#45634b; --primary-light:#829779; --primary-shadow:#1d3025; }
-.character-preview .primary-yellow { --primary-fill:#84713c; --primary-light:#b5a15e; --primary-shadow:#382d1a; }
-.character-preview .primary-white { --primary-fill:#a7aaa2; --primary-light:#e0e0d1; --primary-shadow:#4b5050; }
-.character-preview .primary-black { --primary-fill:#34383a; --primary-light:#686e6d; --primary-shadow:#101416; }
-.character-preview .primary-purple { --primary-fill:#60466e; --primary-light:#967ba1; --primary-shadow:#2d2038; }
-.character-preview .secondary-red { --secondary-fill:#783b39; --secondary-light:#b27668; --secondary-shadow:#38201f; --secondary-accent:#703b39; }
-.character-preview .secondary-blue { --secondary-fill:#345a79; --secondary-light:#7298b1; --secondary-shadow:#172632; --secondary-accent:#49677d; }
-.character-preview .secondary-green { --secondary-fill:#45634b; --secondary-light:#829779; --secondary-shadow:#1d3025; --secondary-accent:#4d694e; }
-.character-preview .secondary-yellow { --secondary-fill:#84713c; --secondary-light:#b5a15e; --secondary-shadow:#382d1a; --secondary-accent:#78683c; }
-.character-preview .secondary-white { --secondary-fill:#a7aaa2; --secondary-light:#e0e0d1; --secondary-shadow:#4b5050; --secondary-accent:#7d8582; }
-.character-preview .secondary-black { --secondary-fill:#34383a; --secondary-light:#929d9a; --secondary-shadow:#101416; --secondary-accent:#343b3c; }
-.character-preview .secondary-purple { --secondary-fill:#60466e; --secondary-light:#967ba1; --secondary-shadow:#2d2038; --secondary-accent:#634c70; }
-.character-preview.rank-prince .token-outer-rim { stroke-width:5; }
-.character-preview.rank-warden .token-outer-rim { stroke-width:4; }
-.character-preview.rank-knight .token-outer-rim { stroke-width:3.2; }
-.character-preview.rank-squire .token-outer-rim { stroke-width:2.5; }
-.character-preview.rank-soldier .token-outer-rim { stroke-width:1.8; }
 
-/* Color buttons are tactile swatches with screen-reader labels in the markup. */
+/* Tactile square color swatches with accessible labels in the markup. */
 .color-choices { grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
 .color-choices .choice { display:grid; min-width:0; min-height:36px; padding:4px; place-items:center; border-color:transparent; background:transparent; }
 .color-choices .choice:hover, .color-choices .choice:focus-visible { border-color:rgba(164,216,223,.44); background:rgba(40,66,68,.22); }
@@ -76,5 +78,5 @@
 .swatch[data-color="Red"] { background:#983b3c; }.swatch[data-color="Blue"] { background:#3d6685; }.swatch[data-color="Green"] { background:#52704f; }.swatch[data-color="Yellow"] { background:#a18a45; }.swatch[data-color="White"] { background:#c5c6b8; }.swatch[data-color="Black"] { background:#292d2f; }.swatch[data-color="Purple"] { background:#70527c; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @keyframes token-drift { from { opacity:.22; transform:translateY(3px); } to { opacity:1; transform:translateY(-4px); } }
-@media (max-width:420px) { .character-preview #character-token-preview { width:132px;height:132px;min-width:132px;min-height:132px; } .character-preview #character-token-preview .tactical-token { width:116px;height:116px; } .swatch { width:17px;height:17px; } .color-choices { gap:3px; } }
+@media (max-width:420px) { .character-preview #character-token-preview { height:132px; min-height:132px; } .character-preview #character-token-preview .tactical-token { width:116px;height:116px; } .swatch { width:17px;height:17px; } .color-choices { gap:3px; } }
 @media (prefers-reduced-motion:reduce) { .character-preview .token-embers .ember { animation:none; } }

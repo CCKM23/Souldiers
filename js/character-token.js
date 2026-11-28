@@ -2,18 +2,33 @@
   'use strict';
 
   let tokenInstance = 0;
-  const COLOR_CLASSES = new Set(['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple']);
+  const PALETTE = Object.freeze({
+    Red: Object.freeze({ fill: '#8c3438', light: '#bd6867', shadow: '#351c23', accent: '#703b39' }),
+    Blue: Object.freeze({ fill: '#345a79', light: '#7298b1', shadow: '#172632', accent: '#49677d' }),
+    Green: Object.freeze({ fill: '#45634b', light: '#829779', shadow: '#1d3025', accent: '#4d694e' }),
+    Yellow: Object.freeze({ fill: '#84713c', light: '#b5a15e', shadow: '#382d1a', accent: '#78683c' }),
+    White: Object.freeze({ fill: '#a7aaa2', light: '#e0e0d1', shadow: '#4b5050', accent: '#7d8582' }),
+    Black: Object.freeze({ fill: '#34383a', light: '#686e6d', shadow: '#101416', accent: '#343b3c' }),
+    Purple: Object.freeze({ fill: '#60466e', light: '#967ba1', shadow: '#2d2038', accent: '#634c70' })
+  });
 
-  /** Produce reusable top-down tokens; class variables are supplied by the token host. */
-  function renderCharacterToken({ rank = 'Soldier' } = {}) {
+  function safeColor(value, fallback) {
+    return Object.prototype.hasOwnProperty.call(PALETTE, value) ? value : fallback;
+  }
+
+  /** Render the two active kingdom colors in equal core halves with rank ornaments. */
+  function renderCharacterToken({ rank = 'Soldier', primaryColor = 'Red', secondaryColor = 'Blue' } = {}) {
     const id = `souldiers-token-${++tokenInstance}`;
+    const primary = PALETTE[safeColor(primaryColor, 'Red')];
+    const secondary = PALETTE[safeColor(secondaryColor, 'Blue')];
     const prince = String(rank).toLowerCase() === 'prince';
     const ornaments = prince
       ? `<path class="token-prince-crown" d="m40 20 7-10 7 8 6-12 6 12 7-8 7 10"/><path class="token-prince-arc" d="M31 31a41 41 0 0 1 58 0"/><circle class="token-jewel" cx="60" cy="15" r="2.5"/><circle class="token-jewel-small" cx="47" cy="19" r="1.3"/><circle class="token-jewel-small" cx="73" cy="19" r="1.3"/>`
       : `<path class="token-rank-mark" d="M51 18h18"/>`;
 
     return `
-      <svg class="tactical-token" viewBox="0 0 120 120" role="presentation" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="tactical-token" viewBox="0 0 120 120" role="presentation" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+        style="--primary-fill:${primary.fill};--primary-light:${primary.light};--primary-shadow:${primary.shadow};--secondary-fill:${secondary.fill};--secondary-light:${secondary.light};--secondary-shadow:${secondary.shadow};--secondary-accent:${secondary.accent}">
         <defs>
           <radialGradient id="${id}-aura"><stop offset="0" stop-color="#9ed9dc" stop-opacity=".2"/><stop offset=".7" stop-color="#8dcbd0" stop-opacity=".06"/><stop offset="1" stop-color="#8dcbd0" stop-opacity="0"/></radialGradient>
           <radialGradient id="${id}-primary" cx="34%" cy="27%" r="78%"><stop offset="0" stop-color="var(--primary-light)"/><stop offset=".62" stop-color="var(--primary-fill)"/><stop offset="1" stop-color="var(--primary-shadow)"/></radialGradient>
@@ -41,5 +56,5 @@
       </svg>`;
   }
 
-  globalThis.SouldiersCharacterToken = Object.freeze({ renderCharacterToken, colors: Object.freeze([...COLOR_CLASSES]) });
+  globalThis.SouldiersCharacterToken = Object.freeze({ renderCharacterToken, colors: Object.freeze(Object.keys(PALETTE)) });
 })();
