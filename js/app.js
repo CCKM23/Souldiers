@@ -75,18 +75,6 @@
     showTitle();
   });
 
-  // A low-cost canvas layer of slowly drifting, spectral motes.
-  function resizeCanvas() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * ratio);
-    canvas.height = Math.floor(window.innerHeight * ratio);
-    canvas.style.width = `${window.innerWidth}px`;
-    canvas.style.height = `${window.innerHeight}px`;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.min(42, Math.max(18, Math.floor(window.innerWidth / 9)));
-    particles = Array.from({ length: count }, () => createParticle(true));
-  }
-
   function createParticle(randomY = false) {
     return {
       x: Math.random() * window.innerWidth,
@@ -99,16 +87,25 @@
     };
   }
 
+  function resizeCanvas() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * ratio);
+    canvas.height = Math.floor(window.innerHeight * ratio);
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.min(42, Math.max(18, Math.floor(window.innerWidth / 9)));
+    particles = Array.from({ length: count }, () => createParticle(true));
+  }
+
   function drawParticles(time = 0) {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    context.clearRect(0, 0, width, height);
+    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (const particle of particles) {
       particle.y -= particle.speed;
       particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
       if (particle.y < -8) Object.assign(particle, createParticle(false));
-      if (particle.x < -8) particle.x = width + 8;
-      if (particle.x > width + 8) particle.x = -8;
+      if (particle.x < -8) particle.x = window.innerWidth + 8;
+      if (particle.x > window.innerWidth + 8) particle.x = -8;
       context.beginPath();
       context.fillStyle = `rgba(174, 225, 228, ${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
       context.shadowBlur = 9;

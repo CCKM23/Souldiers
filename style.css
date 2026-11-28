@@ -88,9 +88,7 @@ button { font: inherit; }
 }
 
 .screen[hidden] { display: none; }
-
 .title-screen { transform: translateY(-2vh); }
-
 .title-block { margin-bottom: clamp(42px, 9vh, 76px); }
 
 .sigil {
@@ -109,7 +107,6 @@ button { font: inherit; }
   background: var(--cyan);
   opacity: .7;
 }
-
 .sigil::before { width: 1px; height: 29px; left: 19px; top: 5px; }
 .sigil::after { width: 29px; height: 1px; left: 5px; top: 19px; }
 .sigil span { width: 7px; height: 7px; left: 16px; top: 16px; border-radius: 50%; box-shadow: 0 0 11px var(--cyan); }
@@ -125,16 +122,22 @@ h1 {
   text-shadow: 0 0 9px rgba(175, 227, 232, .55), 0 0 34px rgba(111, 191, 201, .3), 0 3px 18px #000;
 }
 
-.subtitle, .eyebrow {
+.subtitle {
   margin: 15px 0 0;
   color: var(--gold);
-  font-size: .66rem;
-  letter-spacing: .32em;
-  text-transform: uppercase;
+  font-size: clamp(.58rem, 2.5vw, .7rem);
+  letter-spacing: .2em;
+  line-height: 1.8;
+}
+
+.awakening {
+  margin: 11px 0 0;
+  color: rgba(195, 216, 213, .72);
+  font-size: clamp(.62rem, 2.7vw, .74rem);
+  letter-spacing: .12em;
 }
 
 .menu { display: grid; justify-items: center; gap: 14px; }
-
 .menu-button {
   position: relative;
   display: block;
@@ -153,7 +156,6 @@ h1 {
   transition: color 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   touch-action: manipulation;
 }
-
 .menu-button:hover, .menu-button:focus-visible, .menu-button.primary {
   border-color: rgba(164, 216, 223, .75);
   color: #e8f4f1;
@@ -161,16 +163,26 @@ h1 {
   box-shadow: 0 0 22px rgba(106, 192, 202, .13), inset 0 0 20px rgba(106, 192, 202, .06);
   outline: none;
 }
-
 .menu-button:active { transform: scale(.98); }
 
-.journey-card { padding: 36px 22px 40px; border: 1px solid rgba(164, 216, 223, .17); background: rgba(8, 12, 14, .72); box-shadow: 0 0 60px rgba(0, 0, 0, .35); }
+.journey-card {
+  padding: 36px 22px 40px;
+  border: 1px solid rgba(164, 216, 223, .17);
+  background: rgba(8, 12, 14, .72);
+  box-shadow: 0 0 60px rgba(0, 0, 0, .35);
+}
 .journey-card .small { width: 30px; height: 30px; margin-bottom: 22px; }
 .sigil.small::before { height: 20px; left: 14px; top: 4px; }
 .sigil.small::after { width: 20px; left: 4px; top: 14px; }
 .sigil.small span { left: 11px; top: 11px; width: 6px; height: 6px; }
-.eyebrow { margin-top: 0; color: var(--muted); font-size: .59rem; }
-.journey-card h2 { margin: 18px 0 30px; color: #d9e7e2; font-size: clamp(1.15rem, 5vw, 1.55rem); font-weight: 400; letter-spacing: .06em; text-shadow: 0 0 18px rgba(164, 216, 223, .25); }
+.journey-card h2 {
+  margin: 18px 0 30px;
+  color: #d9e7e2;
+  font-size: clamp(1.15rem, 5vw, 1.55rem);
+  font-weight: 400;
+  letter-spacing: .06em;
+  text-shadow: 0 0 18px rgba(164, 216, 223, .25);
+}
 .journey-card .menu-button { margin: 0 auto; }
 
 .debug-reset {
@@ -198,7 +210,6 @@ h1 {
   .title-block { margin-bottom: 24px; }
   .sigil { margin-bottom: 15px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
