@@ -1,14 +1,11 @@
-/* Visible, responsive mount for the reusable top-down tactical token. */
+/* Palette-driven tactical token preview; classes are shared with battlefield tokens. */
 .character-preview {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-width: 0;
-  background:
-    radial-gradient(ellipse at 50% 34%, rgba(116, 167, 171, .12), transparent 66%),
-    linear-gradient(160deg, rgba(20, 29, 31, .82), rgba(7, 11, 13, .92));
+  background: radial-gradient(ellipse at 50% 34%, rgba(116,167,171,.12), transparent 66%), linear-gradient(160deg,rgba(20,29,31,.82),rgba(7,11,13,.92));
 }
-
 .character-preview::before,
 .character-preview::after {
   content: '';
@@ -18,113 +15,55 @@
   top: 72px;
   width: 116px;
   height: 116px;
-  border: 1px solid rgba(164, 216, 223, .12);
+  border: 1px solid rgba(164,216,223,.12);
   pointer-events: none;
-  transform: translate(-50%, -50%) rotate(45deg);
-  box-shadow: inset 0 0 24px rgba(164, 216, 223, .025), 0 0 20px rgba(164, 216, 223, .035);
+  transform: translate(-50%,-50%) rotate(45deg);
+  box-shadow: inset 0 0 24px rgba(164,216,223,.025),0 0 20px rgba(164,216,223,.035);
 }
-.character-preview::after {
-  width: 104px;
-  height: 104px;
-  border-color: rgba(164, 216, 223, .08);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
+.character-preview::after { width: 104px; height: 104px; border-color: rgba(164,216,223,.08); transform: translate(-50%,-50%); border-radius: 50%; }
+.character-preview #character-token-preview {
+  --primary-fill: #8c3438; --primary-light: #bd6867; --primary-shadow: #351c23;
+  --secondary-accent: #566d80; --secondary-light: #a4d8df;
+  position: relative; z-index: 1; display: grid; width: 144px; height: 144px; min-width: 144px; min-height: 144px;
+  margin: 0 auto 8px; overflow: visible; place-items: center; border: 0; border-radius: 0; background: transparent; box-shadow: none; flex: none;
 }
-
-.character-preview #avatarPreview {
-  --skin-light: #d8cbbd;
-  --skin-mid: #a49080;
-  --skin-shadow: #4b4542;
-  --hair-tone: #17191c;
-  --hair-light: #44494a;
-  --token-size: 104px;
-  --rim-weight: 2px;
-  position: relative;
-  z-index: 1;
-  display: grid;
-  width: 144px;
-  height: 144px;
-  min-width: 144px;
-  min-height: 144px;
-  margin: 0 auto 8px;
-  overflow: visible;
-  place-items: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  flex: none;
-}
-
-.character-preview #avatarPreview::before,
-.character-preview #avatarPreview::after,
-.character-preview #avatarPreview .avatar-hair { content: none; }
-
-.character-preview .tactical-token {
-  display: block;
-  width: var(--token-size);
-  height: var(--token-size);
-  max-width: none;
-  overflow: visible;
-  flex: none;
-  filter: drop-shadow(0 0 9px rgba(127, 207, 211, .2));
-  transition: width 180ms ease, height 180ms ease;
-}
-
-.character-preview .token-aura { opacity: .8; }
-.character-preview .token-halo {
-  fill: rgba(5, 10, 12, .68);
-  stroke: rgba(164, 216, 223, .58);
-  stroke-width: calc(var(--rim-weight) + 1.6px);
-}
-.character-preview .token-crown {
-  fill: none;
-  stroke: url(#tokenCrown);
-  stroke-width: calc(var(--rim-weight) + 1px);
-  opacity: 1;
-}
-.character-preview .token-core-shadow { fill: rgba(0, 0, 0, .48); }
-.character-preview .token-core {
-  stroke: rgba(211, 235, 230, .85);
-  stroke-width: 1.6;
-  filter: drop-shadow(0 0 5px rgba(161, 220, 220, .2));
-}
-.character-preview .token-shade { fill: rgba(10, 19, 20, .17); }
-.character-preview .token-inner-rim { fill: none; stroke: rgba(236, 243, 230, .4); stroke-width: 1; }
-.character-preview .token-crest { fill: none; stroke: var(--hair-light); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-.character-preview .token-facing { fill: #c1e4e3; stroke: rgba(245, 255, 249, .9); stroke-width: .8; filter: drop-shadow(0 0 3px rgba(164, 216, 223, .8)); }
-.character-preview .token-notch { fill: none; stroke: rgba(164, 216, 223, .8); stroke-width: 1; }
-.character-preview .token-rivet { fill: rgba(215, 231, 220, .86); stroke: rgba(8, 14, 16, .8); stroke-width: .8; }
-
-.character-preview .skin-pale { --skin-light: #e3d5c7; --skin-mid: #b19d8b; --skin-shadow: #62534b; }
-.character-preview .skin-olive { --skin-light: #c9b18b; --skin-mid: #947b58; --skin-shadow: #4d4034; }
-.character-preview .skin-dark { --skin-light: #aa7c61; --skin-mid: #795540; --skin-shadow: #382821; }
-.character-preview .hair-black { --hair-tone: #17191c; --hair-light: #555b5d; }
-.character-preview .hair-blonde { --hair-tone: #77633c; --hair-light: #b29a64; }
-.character-preview .hair-red { --hair-tone: #5d302b; --hair-light: #985b47; }
-
-.character-preview .build-slender { --token-size: 94px; --rim-weight: 1.4px; }
-.character-preview .build-balanced { --token-size: 106px; --rim-weight: 2.3px; }
-.character-preview .build-broad { --token-size: 118px; --rim-weight: 3.4px; }
-.character-preview .token-embers { opacity: .9; filter: drop-shadow(0 0 4px rgba(170, 231, 231, .85)); }
+.character-preview #character-token-preview .tactical-token { display: block; width: 124px; height: 124px; max-width: none; overflow: visible; flex: none; filter: drop-shadow(0 0 9px rgba(127,207,211,.2)); }
+.character-preview .token-shadow { fill: rgba(0,0,0,.52); }
+.character-preview .token-outer-rim { fill: rgba(8,13,15,.92); stroke-width: 5; }
+.character-preview .token-ring { fill: none; stroke-width: 2.2; }
+.character-preview .token-fill { stroke: rgba(223,239,231,.78); stroke-width: 1.4; }
+.character-preview .token-core-shade { fill: rgba(7,14,16,.21); }
+.character-preview .token-highlight { fill: none; stroke: rgba(237,245,232,.28); stroke-width: 1.1; }
+.character-preview .token-facing { fill: var(--secondary-light); stroke: rgba(245,255,249,.95); stroke-width: .8; filter: drop-shadow(0 0 3px rgba(164,216,223,.8)); }
+.character-preview .token-facing-line { fill: none; stroke: var(--secondary-light); stroke-width: 1.1; }
+.character-preview .token-prince-crown { fill: none; stroke: var(--secondary-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(164,216,223,.55)); }
+.character-preview .token-prince-arc { fill: none; stroke: var(--secondary-accent); stroke-width: 1.5; }
+.character-preview .token-jewel { fill: var(--secondary-light); stroke: var(--secondary-accent); stroke-width: 1; }
+.character-preview .token-jewel-small { fill: var(--secondary-light); opacity: .8; }
+.character-preview .token-rank-mark { fill: none; stroke: var(--secondary-light); stroke-width: 1.3; }
+.character-preview .token-rivet { fill: var(--secondary-light); stroke: rgba(8,14,16,.8); stroke-width: .8; }
+.character-preview .token-embers { fill: #c6e8e5; filter: drop-shadow(0 0 4px rgba(170,231,231,.85)); }
 .character-preview .ember { animation: token-drift 4.8s ease-in-out infinite alternate; }
-.character-preview .ember-b { animation-delay: -1.6s; }
-.character-preview .ember-c { animation-delay: -3.2s; }
-.character-preview .ember-d { animation-delay: -.8s; }
-.character-preview .ember-e { animation-delay: -2.4s; }
-.character-preview .ember-f { animation-delay: -4s; }
-
-@keyframes token-drift {
-  from { opacity: .22; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(-4px); }
-}
-
-@media (max-width: 420px) {
-  .character-preview #avatarPreview { width: 132px; height: 132px; min-width: 132px; min-height: 132px; }
-  .character-preview .build-slender { --token-size: 86px; }
-  .character-preview .build-balanced { --token-size: 96px; }
-  .character-preview .build-broad { --token-size: 108px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .character-preview .token-embers .ember { animation: none; }
-}
+.character-preview .ember-b { animation-delay: -1.6s; }.character-preview .ember-c { animation-delay: -3.2s; }.character-preview .ember-d { animation-delay: -.8s; }.character-preview .ember-e { animation-delay: -2.4s; }.character-preview .ember-f { animation-delay: -4s; }
+.character-preview .primary-red { --primary-fill:#8c3438; --primary-light:#bd6867; --primary-shadow:#351c23; }
+.character-preview .primary-blue { --primary-fill:#345a79; --primary-light:#7298b1; --primary-shadow:#172632; }
+.character-preview .primary-green { --primary-fill:#45634b; --primary-light:#829779; --primary-shadow:#1d3025; }
+.character-preview .primary-yellow { --primary-fill:#84713c; --primary-light:#b5a15e; --primary-shadow:#382d1a; }
+.character-preview .primary-white { --primary-fill:#a7aaa2; --primary-light:#e0e0d1; --primary-shadow:#4b5050; }
+.character-preview .primary-black { --primary-fill:#34383a; --primary-light:#686e6d; --primary-shadow:#101416; }
+.character-preview .primary-purple { --primary-fill:#60466e; --primary-light:#967ba1; --primary-shadow:#2d2038; }
+.character-preview .secondary-red { --secondary-accent:#703b39; --secondary-light:#b27668; }
+.character-preview .secondary-blue { --secondary-accent:#49677d; --secondary-light:#a4d8df; }
+.character-preview .secondary-green { --secondary-accent:#4d694e; --secondary-light:#9eb59b; }
+.character-preview .secondary-yellow { --secondary-accent:#78683c; --secondary-light:#c1ab68; }
+.character-preview .secondary-white { --secondary-accent:#7d8582; --secondary-light:#d3d8d0; }
+.character-preview .secondary-black { --secondary-accent:#343b3c; --secondary-light:#929d9a; }
+.character-preview .secondary-purple { --secondary-accent:#634c70; --secondary-light:#b39abd; }
+.character-preview.rank-prince .token-outer-rim { stroke-width: 5; }
+.character-preview.rank-warden .token-outer-rim { stroke-width: 4; }
+.character-preview.rank-knight .token-outer-rim { stroke-width: 3.2; }
+.character-preview.rank-squire .token-outer-rim { stroke-width: 2.5; }
+.character-preview.rank-soldier .token-outer-rim { stroke-width: 1.8; }
+@keyframes token-drift { from { opacity:.22; transform:translateY(3px); } to { opacity:1; transform:translateY(-4px); } }
+@media (max-width:420px) { .character-preview #character-token-preview { width:132px;height:132px;min-width:132px;min-height:132px; } .character-preview #character-token-preview .tactical-token { width:116px;height:116px; } }
+@media (prefers-reduced-motion:reduce) { .character-preview .token-embers .ember { animation:none; } }

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#090b0d" />
-    <meta name="description" content="Souldiers — a dark fantasy game." />
+    <meta name="description" content="Souldiers — a dark fantasy journey beyond the veil." />
     <title>Souldiers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,36 +38,37 @@
               <label class="field-label" for="characterName">Name</label>
               <input id="characterName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Name your soul" />
 
-              <fieldset class="trait-group" data-trait="hairColor">
-                <legend>Hair Color</legend>
-                <div class="choice-row">
-                  <button type="button" class="choice selected" data-value="Black" aria-pressed="true">Black</button>
-                  <button type="button" class="choice" data-value="Blonde" aria-pressed="false">Blonde</button>
+              <fieldset class="trait-group color-group" data-trait="primaryColor">
+                <legend>Primary Color</legend>
+                <div class="choice-row color-choices">
+                  <button type="button" class="choice selected" data-value="Red" aria-pressed="true">Red</button>
+                  <button type="button" class="choice" data-value="Blue" aria-pressed="false">Blue</button>
+                  <button type="button" class="choice" data-value="Green" aria-pressed="false">Green</button>
+                  <button type="button" class="choice" data-value="Yellow" aria-pressed="false">Yellow</button>
+                  <button type="button" class="choice" data-value="White" aria-pressed="false">White</button>
+                  <button type="button" class="choice" data-value="Black" aria-pressed="false">Black</button>
+                  <button type="button" class="choice" data-value="Purple" aria-pressed="false">Purple</button>
+                </div>
+              </fieldset>
+              <fieldset class="trait-group color-group" data-trait="secondaryColor">
+                <legend>Secondary Color</legend>
+                <div class="choice-row color-choices">
                   <button type="button" class="choice" data-value="Red" aria-pressed="false">Red</button>
-                </div>
-              </fieldset>
-              <fieldset class="trait-group" data-trait="skinColor">
-                <legend>Skin Color</legend>
-                <div class="choice-row">
-                  <button type="button" class="choice selected" data-value="Pale" aria-pressed="true">Pale</button>
-                  <button type="button" class="choice" data-value="Olive" aria-pressed="false">Olive</button>
-                  <button type="button" class="choice" data-value="Dark" aria-pressed="false">Dark</button>
-                </div>
-              </fieldset>
-              <fieldset class="trait-group" data-trait="bodyBuild">
-                <legend>Build</legend>
-                <div class="choice-row">
-                  <button type="button" class="choice selected" data-value="Slender" aria-pressed="true">Slender</button>
-                  <button type="button" class="choice" data-value="Balanced" aria-pressed="false">Balanced</button>
-                  <button type="button" class="choice" data-value="Broad" aria-pressed="false">Broad</button>
+                  <button type="button" class="choice selected" data-value="Blue" aria-pressed="true">Blue</button>
+                  <button type="button" class="choice" data-value="Green" aria-pressed="false">Green</button>
+                  <button type="button" class="choice" data-value="Yellow" aria-pressed="false">Yellow</button>
+                  <button type="button" class="choice" data-value="White" aria-pressed="false">White</button>
+                  <button type="button" class="choice" data-value="Black" aria-pressed="false">Black</button>
+                  <button type="button" class="choice" data-value="Purple" aria-pressed="false">Purple</button>
                 </div>
               </fieldset>
             </div>
 
             <aside class="character-preview" aria-live="polite" aria-label="Character preview and stats">
-              <div id="avatarPreview" class="avatar-preview skin-pale hair-black build-slender" aria-hidden="true"></div>
+              <div id="character-token-preview" class="avatar-preview primary-red secondary-blue rank-prince" role="img" aria-label="Prince character token"></div>
               <h3 id="previewName" class="preview-name">Nameless Soul</h3>
-              <p id="previewTraits" class="preview-traits">Black hair · Pale skin · Slender build</p>
+              <p id="previewTraits" class="preview-traits">Red primary · Blue secondary</p>
+              <p class="rank-line">Prince</p>
               <p class="level-line">Level <span id="previewLevel">1</span></p>
               <dl class="stat-list">
                 <div><dt>HP</dt><dd id="statHp">100</dd></div>

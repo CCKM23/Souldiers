@@ -2,7 +2,9 @@
   'use strict';
 
   const SAVE_KEY = 'souldiers_save_data';
-  const { createCharacterEntity } = window.SouldiersCharacter;
+  const { createCharacterEntity, calculateStats, createArmyHierarchy } = window.SouldiersCharacter;
+  const { renderCharacterToken } = window.SouldiersCharacterToken;
+  const COLORS = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
   const titleScreen = document.getElementById('titleScreen');
   const characterScreen = document.getElementById('characterScreen');
   const journeyScreen = document.getElementById('journeyScreen');
@@ -10,7 +12,7 @@
   const journeyCaption = document.getElementById('journeyCaption');
   const menu = document.getElementById('menu');
   const nameInput = document.getElementById('characterName');
-  const avatarPreview = document.getElementById('avatarPreview');
+  const tokenPreview = document.getElementById('character-token-preview');
   const previewName = document.getElementById('previewName');
   const previewTraits = document.getElementById('previewTraits');
   const statHp = document.getElementById('statHp');
@@ -22,71 +24,52 @@
   const resetButton = document.getElementById('resetSave');
   const canvas = document.getElementById('spectralCanvas');
   const context = canvas.getContext('2d');
-  const appearance = { hairColor: 'Black', skinColor: 'Pale', bodyBuild: 'Slender' };
+  const colors = { primaryColor: 'Red', secondaryColor: 'Blue' };
   let particles = [];
   let animationFrame = 0;
 
   function readSaveData() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (error) {
-      console.warn('Souldiers save data could not be read.', error);
-      return null;
-    }
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch (error) { console.warn('Souldiers save data could not be read.', error); return null; }
   }
-
   function hasSaveData() {
-    try {
-      return localStorage.getItem(SAVE_KEY) !== null;
-    } catch (error) {
-      console.warn('Souldiers save data is unavailable in this browser.', error);
-      return false;
-    }
+    try { return localStorage.getItem(SAVE_KEY) !== null; }
+    catch (error) { console.warn('Souldiers save data is unavailable in this browser.', error); return false; }
   }
-
   function makeButton(label, action, primary = false) {
     const button = document.createElement('button');
     button.className = `menu-button${primary ? ' primary' : ''}`;
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', action);
+    button.type = 'button'; button.textContent = label; button.addEventListener('click', action);
     return button;
   }
-
   function showScreen(screen) {
     titleScreen.hidden = screen !== titleScreen;
     characterScreen.hidden = screen !== characterScreen;
     journeyScreen.hidden = screen !== journeyScreen;
   }
-
   function renderMenu() {
     menu.replaceChildren();
-    if (hasSaveData()) {
-      menu.append(makeButton('Continue', continueGame, true));
-    }
+    if (hasSaveData()) menu.append(makeButton('Continue', continueGame, true));
     menu.append(makeButton('New Game', openCharacterCreation));
   }
-
   function resetCreationDefaults() {
     nameInput.value = '';
-    Object.assign(appearance, { hairColor: 'Black', skinColor: 'Pale', bodyBuild: 'Slender' });
+    Object.assign(colors, { primaryColor: 'Red', secondaryColor: 'Blue' });
     document.querySelectorAll('.trait-group').forEach((group) => {
       group.querySelectorAll('.choice').forEach((button) => {
-        const selected = button.dataset.value === appearance[group.dataset.trait];
+        const selected = button.dataset.value === colors[group.dataset.trait];
         button.classList.toggle('selected', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
     });
     updatePreview();
   }
-
   function openCharacterCreation() {
     resetCreationDefaults();
     showScreen(characterScreen);
+    updatePreview();
     nameInput.focus({ preventScroll: true });
   }
-
   function continueGame() {
     const save = readSaveData();
     const character = save && (save.activeCharacter || save.characters?.find((entry) => entry.id === save.activeCharacterId) || save.characters?.[0]);
@@ -95,26 +78,23 @@
       : '';
     showJourney('Loading Saved Soul...', caption);
   }
-
+  function colorClass(value) { return String(value).toLowerCase(); }
   function updatePreview() {
     const name = nameInput.value.trim() || 'Nameless Soul';
-    const level = 1;
-    const stats = window.SouldiersCharacter.calculateStats(level, 1);
+    const stats = calculateStats(1, 1);
     previewName.textContent = name;
-    previewTraits.textContent = `${appearance.hairColor} hair · ${appearance.skinColor} skin · ${appearance.bodyBuild} build`;
-    statHp.textContent = stats.hp;
-    statAttack.textContent = stats.attack;
-    statDefense.textContent = stats.defense;
-    avatarPreview.className = `avatar-preview skin-${appearance.skinColor.toLowerCase()} hair-${appearance.hairColor.toLowerCase()} build-${appearance.bodyBuild.toLowerCase()}`;
-    avatarPreview.innerHTML = window.SouldiersCharacterToken.renderCharacterToken(appearance);
+    previewTraits.textContent = `${colors.primaryColor} primary · ${colors.secondaryColor} secondary`;
+    statHp.textContent = stats.hp; statAttack.textContent = stats.attack; statDefense.textContent = stats.defense;
+    tokenPreview.className = `avatar-preview primary-${colorClass(colors.primaryColor)} secondary-${colorClass(colors.secondaryColor)} rank-prince`;
+    tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} primary and ${colors.secondaryColor} secondary colors`);
+    tokenPreview.innerHTML = renderCharacterToken({ rank: 'Prince' });
   }
-
   document.querySelectorAll('.trait-group').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('.choice');
-      if (!button) return;
+      if (!button || !COLORS.includes(button.dataset.value)) return;
       const trait = group.dataset.trait;
-      appearance[trait] = button.dataset.value;
+      colors[trait] = button.dataset.value;
       group.querySelectorAll('.choice').forEach((option) => {
         const selected = option === button;
         option.classList.toggle('selected', selected);
@@ -126,104 +106,74 @@
   nameInput.addEventListener('input', updatePreview);
 
   confirmCharacter.addEventListener('click', () => {
-    const character = createCharacterEntity({
-      name: nameInput.value.trim() || 'Nameless Soul',
-      role: 'Wanderer',
-      unlocked: true,
-      appearance: { ...appearance },
-      level: 1,
-      xp: 0,
-      soulLevel: 1,
-      soulXp: 0
+    const prince = createCharacterEntity({
+      name: nameInput.value.trim() || 'Nameless Soul', role: 'prince', unlocked: true,
+      appearance: { ...colors }, level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
+    const initialSoldier = createCharacterEntity({
+      name: `${prince.name}'s Guard`, role: 'soldier', unlocked: true,
+      appearance: { primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor },
+      level: 1, xp: 0, soulLevel: 1, soulXp: 0
+    });
+    const army = createArmyHierarchy(prince, initialSoldier);
     const save = {
       version: 1,
       createdAt: new Date().toISOString(),
       journeyStarted: true,
-      characters: [character],
-      activeCharacterId: character.id,
-      activeCharacter: character
+      characters: [prince, initialSoldier],
+      activeCharacterId: prince.id,
+      activeCharacter: prince,
+      army: { commandTree: army, maxDirectSubordinates: 3, initialSoldierId: initialSoldier.id }
     };
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-      showJourney('STARTING NEW JOURNEY...', `${character.name} · Level ${character.level}`);
+      showJourney('STARTING NEW JOURNEY...', `${prince.name} · Prince · Level ${prince.level}`);
     } catch (error) {
       console.warn('Could not write Souldiers save data.', error);
       showJourney('Unable to Save Character', 'Storage is unavailable. Please enable local storage and try again.');
     }
   });
-
   function showJourney(message, caption = '') {
     journeyMessage.textContent = message;
     journeyCaption.textContent = caption;
     journeyCaption.hidden = !caption;
     showScreen(journeyScreen);
   }
-
-  function showTitle() {
-    showScreen(titleScreen);
-    renderMenu();
-  }
-
+  function showTitle() { showScreen(titleScreen); renderMenu(); }
   backButton.addEventListener('click', showTitle);
   cancelCreation.addEventListener('click', showTitle);
   resetButton.addEventListener('click', () => {
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch (error) {
-      console.warn('Could not clear Souldiers save data.', error);
-    }
+    try { localStorage.removeItem(SAVE_KEY); }
+    catch (error) { console.warn('Could not clear Souldiers save data.', error); }
     showTitle();
   });
 
   function createParticle(randomY = false) {
-    return {
-      x: Math.random() * window.innerWidth,
-      y: randomY ? Math.random() * window.innerHeight : window.innerHeight + 8,
-      radius: .5 + Math.random() * 1.5,
-      speed: .12 + Math.random() * .34,
-      drift: (Math.random() - .5) * .22,
-      alpha: .12 + Math.random() * .4,
-      phase: Math.random() * Math.PI * 2
-    };
+    return { x: Math.random() * window.innerWidth, y: randomY ? Math.random() * window.innerHeight : window.innerHeight + 8, radius: .5 + Math.random() * 1.5, speed: .12 + Math.random() * .34, drift: (Math.random() - .5) * .22, alpha: .12 + Math.random() * .4, phase: Math.random() * Math.PI * 2 };
   }
-
   function resizeCanvas() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * ratio);
-    canvas.height = Math.floor(window.innerHeight * ratio);
-    canvas.style.width = `${window.innerWidth}px`;
-    canvas.style.height = `${window.innerHeight}px`;
+    canvas.width = Math.floor(window.innerWidth * ratio); canvas.height = Math.floor(window.innerHeight * ratio);
+    canvas.style.width = `${window.innerWidth}px`; canvas.style.height = `${window.innerHeight}px`;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.min(42, Math.max(18, Math.floor(window.innerWidth / 9)));
-    particles = Array.from({ length: count }, () => createParticle(true));
+    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(window.innerWidth / 9))) }, () => createParticle(true));
   }
-
   function drawParticles(time = 0) {
     context.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (const particle of particles) {
-      particle.y -= particle.speed;
-      particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
+      particle.y -= particle.speed; particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
       if (particle.y < -8) Object.assign(particle, createParticle(false));
       if (particle.x < -8) particle.x = window.innerWidth + 8;
       if (particle.x > window.innerWidth + 8) particle.x = -8;
-      context.beginPath();
-      context.fillStyle = `rgba(174, 225, 228, ${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
-      context.shadowBlur = 9;
-      context.shadowColor = 'rgba(125, 214, 222, .7)';
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
+      context.beginPath(); context.fillStyle = `rgba(174,225,228,${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
+      context.shadowBlur = 9; context.shadowColor = 'rgba(125,214,222,.7)'; context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2); context.fill();
     }
-    context.shadowBlur = 0;
-    animationFrame = window.requestAnimationFrame(drawParticles);
+    context.shadowBlur = 0; animationFrame = window.requestAnimationFrame(drawParticles);
   }
-
   renderMenu();
   updatePreview();
   resizeCanvas();
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    animationFrame = window.requestAnimationFrame(drawParticles);
-  }
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) animationFrame = window.requestAnimationFrame(drawParticles);
   window.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('pagehide', () => window.cancelAnimationFrame(animationFrame), { once: true });
 })();
