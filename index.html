@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
+    <script src="./js/character.js" defer></script>
     <script src="./js/app.js" defer></script>
   </head>
   <body>
@@ -24,6 +25,62 @@
           <p class="subtitle">Beyond the shore of endless becoming</p>
         </div>
         <nav id="menu" class="menu" aria-label="Main menu"></nav>
+      </section>
+
+      <section id="characterScreen" class="screen character-screen" aria-labelledby="characterHeading" hidden>
+        <div class="creation-panel">
+          <p class="awakening">From stillness, a first light stirs.</p>
+          <h2 id="characterHeading" class="section-title">Create Your Character</h2>
+          <div class="creation-layout">
+            <div class="creation-controls">
+              <label class="field-label" for="characterName">Name</label>
+              <input id="characterName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Name your soul" />
+
+              <fieldset class="trait-group" data-trait="hairColor">
+                <legend>Hair Color</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="Black" aria-pressed="true">Black</button>
+                  <button type="button" class="choice" data-value="Blonde" aria-pressed="false">Blonde</button>
+                  <button type="button" class="choice" data-value="Red" aria-pressed="false">Red</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="trait-group" data-trait="skinColor">
+                <legend>Skin Color</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="Pale" aria-pressed="true">Pale</button>
+                  <button type="button" class="choice" data-value="Olive" aria-pressed="false">Olive</button>
+                  <button type="button" class="choice" data-value="Dark" aria-pressed="false">Dark</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="trait-group" data-trait="bodyBuild">
+                <legend>Build</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="Slender" aria-pressed="true">Slender</button>
+                  <button type="button" class="choice" data-value="Balanced" aria-pressed="false">Balanced</button>
+                  <button type="button" class="choice" data-value="Broad" aria-pressed="false">Broad</button>
+                </div>
+              </fieldset>
+            </div>
+
+            <aside class="character-preview" aria-live="polite" aria-label="Character preview and stats">
+              <div id="avatarPreview" class="avatar-preview skin-pale hair-black build-slender" aria-hidden="true"><span class="avatar-hair"></span></div>
+              <h3 id="previewName" class="preview-name">Nameless Soul</h3>
+              <p id="previewTraits" class="preview-traits">Black hair · Pale skin · Slender build</p>
+              <p class="level-line">Level <span id="previewLevel">1</span></p>
+              <dl class="stat-list">
+                <div><dt>HP</dt><dd id="statHp">100</dd></div>
+                <div><dt>Attack</dt><dd id="statAttack">10</dd></div>
+                <div><dt>Defense</dt><dd id="statDefense">8</dd></div>
+              </dl>
+            </aside>
+          </div>
+          <div class="creation-actions">
+            <button id="cancelCreation" class="menu-button secondary-button" type="button">Back to Title</button>
+            <button id="confirmCharacter" class="menu-button primary" type="button">Begin Journey</button>
+          </div>
+        </div>
       </section>
 
       <section id="journeyScreen" class="screen journey-screen" aria-live="polite" hidden>

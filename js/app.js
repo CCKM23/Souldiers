@@ -2,17 +2,39 @@
   'use strict';
 
   const SAVE_KEY = 'souldiers_save_data';
+  const { createCharacterEntity } = window.SouldiersCharacter;
   const titleScreen = document.getElementById('titleScreen');
+  const characterScreen = document.getElementById('characterScreen');
   const journeyScreen = document.getElementById('journeyScreen');
   const journeyMessage = document.getElementById('journeyMessage');
   const journeyCaption = document.getElementById('journeyCaption');
   const menu = document.getElementById('menu');
+  const nameInput = document.getElementById('characterName');
+  const avatarPreview = document.getElementById('avatarPreview');
+  const previewName = document.getElementById('previewName');
+  const previewTraits = document.getElementById('previewTraits');
+  const statHp = document.getElementById('statHp');
+  const statAttack = document.getElementById('statAttack');
+  const statDefense = document.getElementById('statDefense');
   const backButton = document.getElementById('backToTitle');
+  const cancelCreation = document.getElementById('cancelCreation');
+  const confirmCharacter = document.getElementById('confirmCharacter');
   const resetButton = document.getElementById('resetSave');
   const canvas = document.getElementById('spectralCanvas');
   const context = canvas.getContext('2d');
+  const appearance = { hairColor: 'Black', skinColor: 'Pale', bodyBuild: 'Slender' };
   let particles = [];
   let animationFrame = 0;
+
+  function readSaveData() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      console.warn('Souldiers save data could not be read.', error);
+      return null;
+    }
+  }
 
   function hasSaveData() {
     try {
@@ -32,43 +54,118 @@
     return button;
   }
 
+  function showScreen(screen) {
+    titleScreen.hidden = screen !== titleScreen;
+    characterScreen.hidden = screen !== characterScreen;
+    journeyScreen.hidden = screen !== journeyScreen;
+  }
+
   function renderMenu() {
     menu.replaceChildren();
     if (hasSaveData()) {
-      menu.append(makeButton('Continue', () => showJourney('Loading Saved Soul...'), true));
+      menu.append(makeButton('Continue', continueGame, true));
     }
-    menu.append(makeButton('New Game', startNewGame));
+    menu.append(makeButton('New Game', openCharacterCreation));
   }
 
-  function startNewGame() {
-    const saveData = {
+  function resetCreationDefaults() {
+    nameInput.value = '';
+    Object.assign(appearance, { hairColor: 'Black', skinColor: 'Pale', bodyBuild: 'Slender' });
+    document.querySelectorAll('.trait-group').forEach((group) => {
+      group.querySelectorAll('.choice').forEach((button) => {
+        const selected = button.dataset.value === appearance[group.dataset.trait];
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    });
+    updatePreview();
+  }
+
+  function openCharacterCreation() {
+    resetCreationDefaults();
+    showScreen(characterScreen);
+    nameInput.focus({ preventScroll: true });
+  }
+
+  function continueGame() {
+    const save = readSaveData();
+    const character = save && (save.activeCharacter || save.characters?.find((entry) => entry.id === save.activeCharacterId) || save.characters?.[0]);
+    const caption = character
+      ? `${character.name} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
+      : '';
+    showJourney('Loading Saved Soul...', caption);
+  }
+
+  function updatePreview() {
+    const name = nameInput.value.trim() || 'Nameless Soul';
+    const level = 1;
+    const stats = window.SouldiersCharacter.calculateStats(level, 1);
+    previewName.textContent = name;
+    previewTraits.textContent = `${appearance.hairColor} hair · ${appearance.skinColor} skin · ${appearance.bodyBuild} build`;
+    statHp.textContent = stats.hp;
+    statAttack.textContent = stats.attack;
+    statDefense.textContent = stats.defense;
+    avatarPreview.className = `avatar-preview skin-${appearance.skinColor.toLowerCase()} hair-${appearance.hairColor.toLowerCase()} build-${appearance.bodyBuild.toLowerCase()}`;
+  }
+
+  document.querySelectorAll('.trait-group').forEach((group) => {
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('.choice');
+      if (!button) return;
+      const trait = group.dataset.trait;
+      appearance[trait] = button.dataset.value;
+      group.querySelectorAll('.choice').forEach((option) => {
+        const selected = option === button;
+        option.classList.toggle('selected', selected);
+        option.setAttribute('aria-pressed', String(selected));
+      });
+      updatePreview();
+    });
+  });
+  nameInput.addEventListener('input', updatePreview);
+
+  confirmCharacter.addEventListener('click', () => {
+    const character = createCharacterEntity({
+      name: nameInput.value.trim() || 'Nameless Soul',
+      role: 'Wanderer',
+      unlocked: true,
+      appearance: { ...appearance },
+      level: 1,
+      xp: 0,
+      soulLevel: 1,
+      soulXp: 0
+    });
+    const save = {
       version: 1,
       createdAt: new Date().toISOString(),
-      journeyStarted: true
+      journeyStarted: true,
+      characters: [character],
+      activeCharacterId: character.id,
+      activeCharacter: character
     };
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+      showJourney('STARTING NEW JOURNEY...', `${character.name} · Level ${character.level}`);
     } catch (error) {
       console.warn('Could not write Souldiers save data.', error);
+      showJourney('Unable to Save Character', 'Storage is unavailable. Please enable local storage and try again.');
     }
-    showJourney('STARTING NEW JOURNEY...', 'From stillness, a first light stirs.');
-  }
+  });
 
   function showJourney(message, caption = '') {
     journeyMessage.textContent = message;
     journeyCaption.textContent = caption;
     journeyCaption.hidden = !caption;
-    titleScreen.hidden = true;
-    journeyScreen.hidden = false;
+    showScreen(journeyScreen);
   }
 
   function showTitle() {
-    journeyScreen.hidden = true;
-    titleScreen.hidden = false;
+    showScreen(titleScreen);
     renderMenu();
   }
 
   backButton.addEventListener('click', showTitle);
+  cancelCreation.addEventListener('click', showTitle);
   resetButton.addEventListener('click', () => {
     try {
       localStorage.removeItem(SAVE_KEY);
@@ -121,6 +218,7 @@
   }
 
   renderMenu();
+  updatePreview();
   resizeCanvas();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     animationFrame = window.requestAnimationFrame(drawParticles);
