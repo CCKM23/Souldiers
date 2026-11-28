@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./css/character-preview.css" />
+    <link rel="stylesheet" href="./css/viewport-fix.css" />
     <script src="./js/character.js" defer></script>
     <script src="./js/character-token.js" defer></script>
     <script src="./js/app.js" defer></script>
@@ -41,25 +42,25 @@
               <fieldset class="trait-group color-group" data-trait="primaryColor">
                 <legend>Primary Color</legend>
                 <div class="choice-row color-choices">
-                  <button type="button" class="choice selected" data-value="Red" aria-pressed="true">Red</button>
-                  <button type="button" class="choice" data-value="Blue" aria-pressed="false">Blue</button>
-                  <button type="button" class="choice" data-value="Green" aria-pressed="false">Green</button>
-                  <button type="button" class="choice" data-value="Yellow" aria-pressed="false">Yellow</button>
-                  <button type="button" class="choice" data-value="White" aria-pressed="false">White</button>
-                  <button type="button" class="choice" data-value="Black" aria-pressed="false">Black</button>
-                  <button type="button" class="choice" data-value="Purple" aria-pressed="false">Purple</button>
+                  <button type="button" class="choice selected" data-value="Red" aria-label="Primary Color: Red" title="Red" aria-pressed="true"><span class="swatch" data-color="Red" aria-hidden="true"></span><span class="sr-only">Red</span></button>
+                  <button type="button" class="choice" data-value="Blue" aria-label="Primary Color: Blue" title="Blue" aria-pressed="false"><span class="swatch" data-color="Blue" aria-hidden="true"></span><span class="sr-only">Blue</span></button>
+                  <button type="button" class="choice" data-value="Green" aria-label="Primary Color: Green" title="Green" aria-pressed="false"><span class="swatch" data-color="Green" aria-hidden="true"></span><span class="sr-only">Green</span></button>
+                  <button type="button" class="choice" data-value="Yellow" aria-label="Primary Color: Yellow" title="Yellow" aria-pressed="false"><span class="swatch" data-color="Yellow" aria-hidden="true"></span><span class="sr-only">Yellow</span></button>
+                  <button type="button" class="choice" data-value="White" aria-label="Primary Color: White" title="White" aria-pressed="false"><span class="swatch" data-color="White" aria-hidden="true"></span><span class="sr-only">White</span></button>
+                  <button type="button" class="choice" data-value="Black" aria-label="Primary Color: Black" title="Black" aria-pressed="false"><span class="swatch" data-color="Black" aria-hidden="true"></span><span class="sr-only">Black</span></button>
+                  <button type="button" class="choice" data-value="Purple" aria-label="Primary Color: Purple" title="Purple" aria-pressed="false"><span class="swatch" data-color="Purple" aria-hidden="true"></span><span class="sr-only">Purple</span></button>
                 </div>
               </fieldset>
               <fieldset class="trait-group color-group" data-trait="secondaryColor">
                 <legend>Secondary Color</legend>
                 <div class="choice-row color-choices">
-                  <button type="button" class="choice" data-value="Red" aria-pressed="false">Red</button>
-                  <button type="button" class="choice selected" data-value="Blue" aria-pressed="true">Blue</button>
-                  <button type="button" class="choice" data-value="Green" aria-pressed="false">Green</button>
-                  <button type="button" class="choice" data-value="Yellow" aria-pressed="false">Yellow</button>
-                  <button type="button" class="choice" data-value="White" aria-pressed="false">White</button>
-                  <button type="button" class="choice" data-value="Black" aria-pressed="false">Black</button>
-                  <button type="button" class="choice" data-value="Purple" aria-pressed="false">Purple</button>
+                  <button type="button" class="choice" data-value="Red" aria-label="Secondary Color: Red" title="Red" aria-pressed="false"><span class="swatch" data-color="Red" aria-hidden="true"></span><span class="sr-only">Red</span></button>
+                  <button type="button" class="choice selected" data-value="Blue" aria-label="Secondary Color: Blue" title="Blue" aria-pressed="true"><span class="swatch" data-color="Blue" aria-hidden="true"></span><span class="sr-only">Blue</span></button>
+                  <button type="button" class="choice" data-value="Green" aria-label="Secondary Color: Green" title="Green" aria-pressed="false"><span class="swatch" data-color="Green" aria-hidden="true"></span><span class="sr-only">Green</span></button>
+                  <button type="button" class="choice" data-value="Yellow" aria-label="Secondary Color: Yellow" title="Yellow" aria-pressed="false"><span class="swatch" data-color="Yellow" aria-hidden="true"></span><span class="sr-only">Yellow</span></button>
+                  <button type="button" class="choice" data-value="White" aria-label="Secondary Color: White" title="White" aria-pressed="false"><span class="swatch" data-color="White" aria-hidden="true"></span><span class="sr-only">White</span></button>
+                  <button type="button" class="choice" data-value="Black" aria-label="Secondary Color: Black" title="Black" aria-pressed="false"><span class="swatch" data-color="Black" aria-hidden="true"></span><span class="sr-only">Black</span></button>
+                  <button type="button" class="choice" data-value="Purple" aria-label="Secondary Color: Purple" title="Purple" aria-pressed="false"><span class="swatch" data-color="Purple" aria-hidden="true"></span><span class="sr-only">Purple</span></button>
                 </div>
               </fieldset>
             </div>

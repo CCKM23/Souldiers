@@ -1,0 +1,36 @@
+/* Keep the document and decorative layers edge-to-edge in mobile browser viewports. */
+html,
+body {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  min-width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #090b0d;
+}
+
+@supports (height: 100dvh) {
+  html,
+  body { height: 100dvh; }
+}
+
+#spectralCanvas,
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+@supports (height: 100dvh) {
+  #spectralCanvas,
+  .atmosphere { height: 100dvh; }
+}
+
+#spectralCanvas { display: block; }
