@@ -43,14 +43,15 @@
   --skin-light: #d7c8b7;
   --skin-mid: #9c8979;
   --skin-shadow: #4b4542;
-  --hair: #17191c;
+  --hair-tone: #17191c;
   --hair-light: #34383a;
-  --build-width: 154px;
+  --token-size: 112px;
+  --rim-weight: 2px;
   position: relative;
   z-index: 1;
   display: grid;
-  width: min(100%, 172px);
-  height: 190px;
+  width: min(100%, 150px);
+  height: 150px;
   margin: 0 auto 8px;
   overflow: visible;
   place-items: center;
@@ -65,84 +66,73 @@
 .character-preview .avatar-preview::after,
 .character-preview .avatar-hair { content: none; }
 
-.spectral-bust {
+.tactical-token {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--token-size);
+  height: var(--token-size);
   overflow: visible;
   filter: drop-shadow(0 0 8px rgba(127, 207, 211, .13));
+  transition: width 240ms ease, height 240ms ease, filter 240ms ease;
 }
 
-.emblem-arch,
-.emblem-diamond,
-.emblem-line {
+.token-halo {
+  fill: rgba(5, 10, 12, .5);
+  stroke: rgba(164, 216, 223, .17);
+  stroke-width: calc(var(--rim-weight) + 1px);
+  filter: url(#tokenGlow);
+}
+.token-crown {
   fill: none;
-  stroke: var(--spectral-line);
-  stroke-width: .8;
-  vector-effect: non-scaling-stroke;
+  stroke: url(#tokenCrown);
+  stroke-width: var(--rim-weight);
+  opacity: .94;
 }
-.emblem-arch { opacity: .68; }
-.emblem-diamond { fill: rgba(164, 216, 223, .16); stroke-width: .65; }
-.emblem-line { opacity: .36; stroke-width: .55; }
-.aura-wash { fill: url(#bustGlow); }
-
-.head {
-  fill: url(#bustSkin);
-  stroke: rgba(196, 226, 224, .52);
-  stroke-width: .9;
-  stroke-linejoin: round;
+.token-core-shadow { fill: rgba(0, 0, 0, .48); }
+.token-core {
+  stroke: rgba(194, 229, 226, .72);
+  stroke-width: 1.15;
+  filter: drop-shadow(0 0 4px rgba(161, 220, 220, .16));
 }
-.head-shade { fill: rgba(16, 23, 24, .22); }
-.neck { fill: url(#bustSkin); stroke: rgba(196, 226, 224, .38); stroke-width: .65; }
-.hair-cap,
-.hair-lock { fill: url(#bustHair); stroke: color-mix(in srgb, var(--hair) 55%, #a4d8df); stroke-width: .8; stroke-linejoin: round; }
-.hair-detail { fill: none; stroke: color-mix(in srgb, var(--hair-light) 68%, #b8d5d2); stroke-width: .8; stroke-linecap: round; opacity: .76; }
+.token-shade { fill: rgba(10, 19, 20, .2); }
+.token-inner-rim { fill: none; stroke: rgba(224, 240, 233, .26); stroke-width: .8; }
+.token-crest { fill: none; stroke: var(--hair-light); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.token-facing { fill: #b6dadd; stroke: rgba(230, 247, 241, .72); stroke-width: .55; filter: drop-shadow(0 0 3px rgba(164, 216, 223, .7)); }
+.token-notch { fill: none; stroke: rgba(164, 216, 223, .58); stroke-width: .7; }
+.token-rivet { fill: rgba(189, 215, 210, .68); stroke: rgba(8, 14, 16, .7); stroke-width: .7; }
 
-.bust-cloak {
-  fill: url(#bustCloth);
-  stroke: rgba(164, 216, 223, .48);
-  stroke-width: 1;
-  stroke-linejoin: round;
-  transition: d 260ms ease;
-}
-.tunic { fill: rgba(39, 51, 51, .88); stroke: rgba(174, 211, 207, .28); stroke-width: .7; }
-.collar { fill: #11191b; stroke: rgba(164, 216, 223, .38); stroke-width: .7; }
-.mantle-seam { fill: none; stroke: rgba(164, 216, 223, .27); stroke-width: .75; stroke-linecap: round; }
-.brooch { fill: rgba(182, 164, 120, .82); stroke: rgba(224, 212, 177, .52); stroke-width: .6; }
-.bust-outline { fill: none; stroke: rgba(180, 226, 226, .67); stroke-width: .85; stroke-linecap: round; stroke-linejoin: round; opacity: .76; }
+.skin-pale { --skin-light: #d8cbbd; --skin-mid: #a49080; --skin-shadow: #4b4542; }
+.skin-olive { --skin-light: #bda987; --skin-mid: #857254; --skin-shadow: #403b32; }
+.skin-dark { --skin-light: #9b725e; --skin-mid: #694d40; --skin-shadow: #342927; }
+.hair-black { --hair-tone: #17191c; --hair-light: #44494a; }
+.hair-blonde { --hair-tone: #66583b; --hair-light: #a58b59; }
+.hair-red { --hair-tone: #56332e; --hair-light: #895441; }
 
-.build-slender-shape,
-.build-balanced-shape,
-.build-broad-shape { display: none; }
-.build-slender .build-slender-shape,
-.build-balanced .build-balanced-shape,
-.build-broad .build-broad-shape { display: initial; }
+.build-slender { --token-size: 104px; --rim-weight: 1.6px; }
+.build-balanced { --token-size: 114px; --rim-weight: 2.4px; }
+.build-broad { --token-size: 124px; --rim-weight: 3.2px; }
 
-.skin-pale { --skin-light: #ddd0c2; --skin-mid: #ad9988; --skin-shadow: #5b514c; }
-.skin-olive { --skin-light: #c5ae8d; --skin-mid: #8d795f; --skin-shadow: #494239; }
-.skin-dark { --skin-light: #a77c63; --skin-mid: #745443; --skin-shadow: #382d2a; }
-.hair-black { --hair: #17191c; --hair-light: #45494a; }
-.hair-blonde { --hair: #776744; --hair-light: #b19a67; }
-.hair-red { --hair: #633b31; --hair-light: #98624d; }
+.token-embers { opacity: .78; filter: drop-shadow(0 0 3px rgba(170, 231, 231, .75)); }
+.ember { animation: token-drift 4.8s ease-in-out infinite alternate; }
+.ember-b { animation-delay: -1.6s; }
+.ember-c { animation-delay: -3.2s; }
+.ember-d { animation-delay: -.8s; }
+.ember-e { animation-delay: -2.4s; }
+.ember-f { animation-delay: -4s; }
 
-.dust { opacity: .62; filter: drop-shadow(0 0 3px rgba(170, 231, 231, .75)); animation: spectral-drift 4.8s ease-in-out infinite alternate; }
-.dust-two { animation-delay: -1.6s; }
-.dust-three { animation-delay: -3.2s; }
-.dust-four { animation-delay: -.8s; }
-.dust-five { animation-delay: -2.4s; }
-.dust-six { animation-delay: -4s; }
-
-@keyframes spectral-drift {
-  from { opacity: .2; transform: translate3d(0, 3px, 0); }
-  to { opacity: .85; transform: translate3d(1px, -5px, 0); }
+@keyframes token-drift {
+  from { opacity: .18; transform: translateY(3px); }
+  to { opacity: .9; transform: translateY(-4px); }
 }
 
 @media (max-width: 420px) {
-  .character-preview .avatar-preview { height: 166px; width: min(100%, 152px); }
+  .character-preview .avatar-preview { height: 138px; width: min(100%, 138px); }
   .character-preview::before { width: 110px; height: 110px; }
   .character-preview::after { width: 98px; height: 140px; }
+  .build-slender { --token-size: 96px; }
+  .build-balanced { --token-size: 104px; }
+  .build-broad { --token-size: 112px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dust { animation: none; }
+  .token-embers .ember { animation: none; }
 }

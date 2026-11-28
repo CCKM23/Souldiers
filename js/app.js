@@ -106,6 +106,7 @@
     statAttack.textContent = stats.attack;
     statDefense.textContent = stats.defense;
     avatarPreview.className = `avatar-preview skin-${appearance.skinColor.toLowerCase()} hair-${appearance.hairColor.toLowerCase()} build-${appearance.bodyBuild.toLowerCase()}`;
+    avatarPreview.innerHTML = window.SouldiersCharacterToken.renderCharacterToken(appearance);
   }
 
   document.querySelectorAll('.trait-group').forEach((group) => {
