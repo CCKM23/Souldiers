@@ -5,6 +5,7 @@
   const titleScreen = document.getElementById('titleScreen');
   const journeyScreen = document.getElementById('journeyScreen');
   const journeyMessage = document.getElementById('journeyMessage');
+  const journeyCaption = document.getElementById('journeyCaption');
   const menu = document.getElementById('menu');
   const backButton = document.getElementById('backToTitle');
   const resetButton = document.getElementById('resetSave');
@@ -50,11 +51,13 @@
     } catch (error) {
       console.warn('Could not write Souldiers save data.', error);
     }
-    showJourney('From stillness, a first light stirs.');
+    showJourney('STARTING NEW JOURNEY...', 'From stillness, a first light stirs.');
   }
 
-  function showJourney(message) {
+  function showJourney(message, caption = '') {
     journeyMessage.textContent = message;
+    journeyCaption.textContent = caption;
+    journeyCaption.hidden = !caption;
     titleScreen.hidden = true;
     journeyScreen.hidden = false;
   }

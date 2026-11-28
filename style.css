@@ -169,13 +169,21 @@ h1 {
 .sigil.small::after { width: 20px; left: 4px; top: 14px; }
 .sigil.small span { left: 11px; top: 11px; width: 6px; height: 6px; }
 .journey-card h2 {
-  margin: 18px 0 30px;
+  margin: 18px 0 10px;
   color: #d9e7e2;
   font-size: clamp(1.15rem, 5vw, 1.55rem);
   font-weight: 400;
   letter-spacing: .06em;
   text-shadow: 0 0 18px rgba(164, 216, 223, .25);
 }
+.journey-caption {
+  margin: 0 0 30px;
+  color: rgba(195, 216, 213, .72);
+  font-size: clamp(.62rem, 2.7vw, .74rem);
+  letter-spacing: .12em;
+  line-height: 1.7;
+}
+.journey-caption[hidden] { display: none; }
 .journey-card .menu-button { margin: 0 auto; }
 
 .debug-reset {
