@@ -1,57 +1,51 @@
-/* Spectral bust preview: restrained linework, spectral dust and title-sigil geometry. */
+/* Visible, responsive mount for the reusable top-down tactical token. */
 .character-preview {
-  --spectral-line: rgba(164, 216, 223, .52);
-  --spectral-soft: rgba(164, 216, 223, .18);
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  min-width: 0;
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(116, 167, 171, .10), transparent 62%),
-    linear-gradient(160deg, rgba(20, 29, 31, .76), rgba(7, 11, 13, .86));
+    radial-gradient(ellipse at 50% 34%, rgba(116, 167, 171, .12), transparent 66%),
+    linear-gradient(160deg, rgba(20, 29, 31, .82), rgba(7, 11, 13, .92));
 }
 
 .character-preview::before,
 .character-preview::after {
   content: '';
   position: absolute;
-  z-index: 0;
+  z-index: -1;
   left: 50%;
-  pointer-events: none;
-}
-
-.character-preview::before {
-  top: 18px;
-  width: 125px;
-  height: 125px;
+  top: 72px;
+  width: 116px;
+  height: 116px;
   border: 1px solid rgba(164, 216, 223, .12);
-  transform: translateX(-50%) rotate(45deg);
-  box-shadow: inset 0 0 26px rgba(164, 216, 223, .025), 0 0 22px rgba(164, 216, 223, .035);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: inset 0 0 24px rgba(164, 216, 223, .025), 0 0 20px rgba(164, 216, 223, .035);
 }
-
 .character-preview::after {
-  top: 10px;
-  width: 112px;
-  height: 154px;
-  border: 1px solid rgba(164, 216, 223, .2);
-  border-bottom: 0;
-  border-radius: 58px 58px 0 0;
-  transform: translateX(-50%);
-  box-shadow: 0 -3px 14px rgba(164, 216, 223, .045);
+  width: 104px;
+  height: 104px;
+  border-color: rgba(164, 216, 223, .08);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
 }
 
-.character-preview .avatar-preview {
-  --skin-light: #d7c8b7;
-  --skin-mid: #9c8979;
+.character-preview #avatarPreview {
+  --skin-light: #d8cbbd;
+  --skin-mid: #a49080;
   --skin-shadow: #4b4542;
   --hair-tone: #17191c;
-  --hair-light: #34383a;
-  --token-size: 112px;
+  --hair-light: #44494a;
+  --token-size: 104px;
   --rim-weight: 2px;
   position: relative;
   z-index: 1;
   display: grid;
-  width: min(100%, 150px);
-  height: 150px;
+  width: 144px;
+  height: 144px;
+  min-width: 144px;
+  min-height: 144px;
   margin: 0 auto 8px;
   overflow: visible;
   place-items: center;
@@ -59,80 +53,78 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  transition: filter 240ms ease;
+  flex: none;
 }
 
-.character-preview .avatar-preview::before,
-.character-preview .avatar-preview::after,
-.character-preview .avatar-hair { content: none; }
+.character-preview #avatarPreview::before,
+.character-preview #avatarPreview::after,
+.character-preview #avatarPreview .avatar-hair { content: none; }
 
-.tactical-token {
+.character-preview .tactical-token {
   display: block;
   width: var(--token-size);
   height: var(--token-size);
+  max-width: none;
   overflow: visible;
-  filter: drop-shadow(0 0 8px rgba(127, 207, 211, .13));
-  transition: width 240ms ease, height 240ms ease, filter 240ms ease;
+  flex: none;
+  filter: drop-shadow(0 0 9px rgba(127, 207, 211, .2));
+  transition: width 180ms ease, height 180ms ease;
 }
 
-.token-halo {
-  fill: rgba(5, 10, 12, .5);
-  stroke: rgba(164, 216, 223, .17);
-  stroke-width: calc(var(--rim-weight) + 1px);
-  filter: url(#tokenGlow);
+.character-preview .token-aura { opacity: .8; }
+.character-preview .token-halo {
+  fill: rgba(5, 10, 12, .68);
+  stroke: rgba(164, 216, 223, .58);
+  stroke-width: calc(var(--rim-weight) + 1.6px);
 }
-.token-crown {
+.character-preview .token-crown {
   fill: none;
   stroke: url(#tokenCrown);
-  stroke-width: var(--rim-weight);
-  opacity: .94;
+  stroke-width: calc(var(--rim-weight) + 1px);
+  opacity: 1;
 }
-.token-core-shadow { fill: rgba(0, 0, 0, .48); }
-.token-core {
-  stroke: rgba(194, 229, 226, .72);
-  stroke-width: 1.15;
-  filter: drop-shadow(0 0 4px rgba(161, 220, 220, .16));
+.character-preview .token-core-shadow { fill: rgba(0, 0, 0, .48); }
+.character-preview .token-core {
+  stroke: rgba(211, 235, 230, .85);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 5px rgba(161, 220, 220, .2));
 }
-.token-shade { fill: rgba(10, 19, 20, .2); }
-.token-inner-rim { fill: none; stroke: rgba(224, 240, 233, .26); stroke-width: .8; }
-.token-crest { fill: none; stroke: var(--hair-light); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
-.token-facing { fill: #b6dadd; stroke: rgba(230, 247, 241, .72); stroke-width: .55; filter: drop-shadow(0 0 3px rgba(164, 216, 223, .7)); }
-.token-notch { fill: none; stroke: rgba(164, 216, 223, .58); stroke-width: .7; }
-.token-rivet { fill: rgba(189, 215, 210, .68); stroke: rgba(8, 14, 16, .7); stroke-width: .7; }
+.character-preview .token-shade { fill: rgba(10, 19, 20, .17); }
+.character-preview .token-inner-rim { fill: none; stroke: rgba(236, 243, 230, .4); stroke-width: 1; }
+.character-preview .token-crest { fill: none; stroke: var(--hair-light); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.character-preview .token-facing { fill: #c1e4e3; stroke: rgba(245, 255, 249, .9); stroke-width: .8; filter: drop-shadow(0 0 3px rgba(164, 216, 223, .8)); }
+.character-preview .token-notch { fill: none; stroke: rgba(164, 216, 223, .8); stroke-width: 1; }
+.character-preview .token-rivet { fill: rgba(215, 231, 220, .86); stroke: rgba(8, 14, 16, .8); stroke-width: .8; }
 
-.skin-pale { --skin-light: #d8cbbd; --skin-mid: #a49080; --skin-shadow: #4b4542; }
-.skin-olive { --skin-light: #bda987; --skin-mid: #857254; --skin-shadow: #403b32; }
-.skin-dark { --skin-light: #9b725e; --skin-mid: #694d40; --skin-shadow: #342927; }
-.hair-black { --hair-tone: #17191c; --hair-light: #44494a; }
-.hair-blonde { --hair-tone: #66583b; --hair-light: #a58b59; }
-.hair-red { --hair-tone: #56332e; --hair-light: #895441; }
+.character-preview .skin-pale { --skin-light: #e3d5c7; --skin-mid: #b19d8b; --skin-shadow: #62534b; }
+.character-preview .skin-olive { --skin-light: #c9b18b; --skin-mid: #947b58; --skin-shadow: #4d4034; }
+.character-preview .skin-dark { --skin-light: #aa7c61; --skin-mid: #795540; --skin-shadow: #382821; }
+.character-preview .hair-black { --hair-tone: #17191c; --hair-light: #555b5d; }
+.character-preview .hair-blonde { --hair-tone: #77633c; --hair-light: #b29a64; }
+.character-preview .hair-red { --hair-tone: #5d302b; --hair-light: #985b47; }
 
-.build-slender { --token-size: 104px; --rim-weight: 1.6px; }
-.build-balanced { --token-size: 114px; --rim-weight: 2.4px; }
-.build-broad { --token-size: 124px; --rim-weight: 3.2px; }
-
-.token-embers { opacity: .78; filter: drop-shadow(0 0 3px rgba(170, 231, 231, .75)); }
-.ember { animation: token-drift 4.8s ease-in-out infinite alternate; }
-.ember-b { animation-delay: -1.6s; }
-.ember-c { animation-delay: -3.2s; }
-.ember-d { animation-delay: -.8s; }
-.ember-e { animation-delay: -2.4s; }
-.ember-f { animation-delay: -4s; }
+.character-preview .build-slender { --token-size: 94px; --rim-weight: 1.4px; }
+.character-preview .build-balanced { --token-size: 106px; --rim-weight: 2.3px; }
+.character-preview .build-broad { --token-size: 118px; --rim-weight: 3.4px; }
+.character-preview .token-embers { opacity: .9; filter: drop-shadow(0 0 4px rgba(170, 231, 231, .85)); }
+.character-preview .ember { animation: token-drift 4.8s ease-in-out infinite alternate; }
+.character-preview .ember-b { animation-delay: -1.6s; }
+.character-preview .ember-c { animation-delay: -3.2s; }
+.character-preview .ember-d { animation-delay: -.8s; }
+.character-preview .ember-e { animation-delay: -2.4s; }
+.character-preview .ember-f { animation-delay: -4s; }
 
 @keyframes token-drift {
-  from { opacity: .18; transform: translateY(3px); }
-  to { opacity: .9; transform: translateY(-4px); }
+  from { opacity: .22; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(-4px); }
 }
 
 @media (max-width: 420px) {
-  .character-preview .avatar-preview { height: 138px; width: min(100%, 138px); }
-  .character-preview::before { width: 110px; height: 110px; }
-  .character-preview::after { width: 98px; height: 140px; }
-  .build-slender { --token-size: 96px; }
-  .build-balanced { --token-size: 104px; }
-  .build-broad { --token-size: 112px; }
+  .character-preview #avatarPreview { width: 132px; height: 132px; min-width: 132px; min-height: 132px; }
+  .character-preview .build-slender { --token-size: 86px; }
+  .character-preview .build-balanced { --token-size: 96px; }
+  .character-preview .build-broad { --token-size: 108px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .token-embers .ember { animation: none; }
+  .character-preview .token-embers .ember { animation: none; }
 }
