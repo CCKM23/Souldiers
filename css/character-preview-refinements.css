@@ -64,16 +64,14 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Keep each palette anchored to its own trigger, within the preview card. */
-.character-preview .color-picker {
-  position: relative;
-  overflow: visible;
-}
+/* Both menus use the same centered anchor and stay within the card/viewport. */
+.character-preview .kingdom-colors { position: relative; }
+.character-preview .color-picker { position: relative; overflow: visible; }
 .character-preview .color-picker > .picker-options {
   position: absolute;
   z-index: 30;
   top: calc(100% + 8px);
-  left: 0;
+  left: 50%;
   display: none;
   grid-template-columns: repeat(4, 30px);
   justify-content: center;
@@ -82,15 +80,10 @@
   max-width: min(132px, calc(100vw - 32px));
   box-sizing: border-box;
   margin: 0;
-  transform: none;
-}
-.character-preview .color-picker[data-trait="secondaryColor"] > .picker-options {
-  right: 0;
-  left: auto;
+  transform: translateX(-50%);
 }
 .character-preview .color-picker[open] > .picker-options { display: grid; }
 
-/* Align the selection frame directly with the colored square in each option. */
 .character-preview .picker-options .choice {
   display: grid;
   width: 30px;
@@ -105,10 +98,7 @@
   box-shadow: none;
   line-height: 0;
 }
-.character-preview .picker-options .choice.selected {
-  border-color: transparent;
-  box-shadow: none;
-}
+.character-preview .picker-options .choice.selected { border-color: transparent; box-shadow: none; }
 .character-preview .picker-options .choice .swatch {
   display: block;
   width: 18px;
@@ -123,4 +113,4 @@
   outline-offset: 2px;
   box-shadow: 0 0 7px rgba(229,237,245,.45);
 }
-.swatch[data-color="Pink"] { background: #c65d91; }
+.swatch[data-color="Pink"] { background: #d58dab; }
