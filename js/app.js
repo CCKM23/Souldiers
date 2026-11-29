@@ -2,9 +2,10 @@
   'use strict';
 
   const SAVE_KEY = 'souldiers_save_data';
-  const { createCharacterEntity, calculateStats, createArmyHierarchy } = window.SouldiersCharacter;
+  const { createCharacterEntity, calculateStats, createArmyHierarchy, normalizeChoices, randomFirstLifeChoices } = window.SouldiersCharacter;
   const { renderCharacterToken } = window.SouldiersCharacterToken;
   const COLORS = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
+  const CHOICE_KEYS = ['questionOne', 'questionTwo', 'questionThree'];
   const titleScreen = document.getElementById('titleScreen');
   const characterScreen = document.getElementById('characterScreen');
   const journeyScreen = document.getElementById('journeyScreen');
@@ -14,10 +15,11 @@
   const nameInput = document.getElementById('characterName');
   const tokenPreview = document.getElementById('character-token-preview');
   const previewName = document.getElementById('previewName');
-  const previewTraits = document.getElementById('previewTraits');
-  const statHp = document.getElementById('statHp');
-  const statAttack = document.getElementById('statAttack');
-  const statDefense = document.getElementById('statDefense');
+  const statElements = {
+    strength: document.getElementById('statStrength'), agility: document.getElementById('statAgility'), intelligence: document.getElementById('statIntelligence'),
+    hp: document.getElementById('statHp'), attack: document.getElementById('statAttack'), defense: document.getElementById('statDefense'),
+    attackSpeed: document.getElementById('statAttackSpeed'), criticalRate: document.getElementById('statCriticalRate')
+  };
   const backButton = document.getElementById('backToTitle');
   const cancelCreation = document.getElementById('cancelCreation');
   const confirmCharacter = document.getElementById('confirmCharacter');
@@ -25,6 +27,7 @@
   const canvas = document.getElementById('spectralCanvas');
   const context = canvas.getContext('2d');
   const colors = { primaryColor: 'Red', secondaryColor: 'Blue' };
+  const choices = { questionOne: 1, questionTwo: 1, questionThree: 1 };
   let particles = [];
   let animationFrame = 0;
   let viewportWidth = 0;
@@ -57,12 +60,16 @@
   function resetCreationDefaults() {
     nameInput.value = '';
     Object.assign(colors, { primaryColor: 'Red', secondaryColor: 'Blue' });
-    document.querySelectorAll('.trait-group').forEach((group) => {
+    Object.assign(choices, { questionOne: 1, questionTwo: 1, questionThree: 1 });
+    document.querySelectorAll('[data-trait]').forEach((group) => {
+      const trait = group.dataset.trait;
       group.querySelectorAll('.choice').forEach((button) => {
-        const selected = button.dataset.value === colors[group.dataset.trait];
+        const selected = button.dataset.value === String(colors[trait] ?? choices[trait]);
         button.classList.toggle('selected', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
+      const selectedColor = group.querySelector(`.choice[data-value="${colors[trait]}"] .swatch`);
+      if (selectedColor) group.querySelector('summary .swatch').dataset.color = colors[trait];
     });
     updatePreview();
   }
@@ -76,55 +83,67 @@
     const save = readSaveData();
     const character = save && (save.activeCharacter || save.characters?.find((entry) => entry.id === save.activeCharacterId) || save.characters?.[0]);
     const caption = character
-      ? `${character.name} · ${character.role === 'prince' ? 'Prince' : 'Level ' + character.level} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
+      ? `${character.name} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
       : '';
     showJourney('Loading Saved Soul...', caption);
   }
   function updatePreview() {
     const name = nameInput.value.trim() || 'Nameless Soul';
-    const stats = calculateStats(1, 1);
+    const stats = calculateStats(1, 1, undefined, choices);
     previewName.textContent = name;
-    previewTraits.textContent = `${colors.primaryColor} primary · ${colors.secondaryColor} secondary`;
-    statHp.textContent = stats.hp; statAttack.textContent = stats.attack; statDefense.textContent = stats.defense;
-    tokenPreview.className = `avatar-preview primary-${colors.primaryColor.toLowerCase()} secondary-${colors.secondaryColor.toLowerCase()} rank-prince`;
-    tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} primary and ${colors.secondaryColor} secondary colors`);
+    for (const [stat, element] of Object.entries(statElements)) {
+      element.textContent = stat === 'criticalRate' ? `${stats[stat]}%` : stats[stat];
+    }
+    tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} and ${colors.secondaryColor}`);
     tokenPreview.innerHTML = renderCharacterToken({ rank: 'Prince', primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor });
   }
-  document.querySelectorAll('.trait-group').forEach((group) => {
+  document.querySelectorAll('[data-trait]').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('.choice');
-      if (!button || !COLORS.includes(button.dataset.value)) return;
+      if (!button) return;
       const trait = group.dataset.trait;
-      if (trait !== 'primaryColor' && trait !== 'secondaryColor') return;
-      colors[trait] = button.dataset.value;
-      group.querySelectorAll('.choice').forEach((option) => {
-        const selected = option === button;
-        option.classList.toggle('selected', selected);
-        option.setAttribute('aria-pressed', String(selected));
-      });
+      if (trait === 'primaryColor' || trait === 'secondaryColor') {
+        if (!COLORS.includes(button.dataset.value)) return;
+        colors[trait] = button.dataset.value;
+        const previewSwatch = group.querySelector('summary .swatch');
+        if (previewSwatch) previewSwatch.dataset.color = button.dataset.value;
+        group.querySelectorAll('.choice').forEach((option) => {
+          const selected = option === button;
+          option.classList.toggle('selected', selected);
+          option.setAttribute('aria-pressed', String(selected));
+        });
+        group.open = false;
+      } else if (CHOICE_KEYS.includes(trait)) {
+        const selected = Number(button.dataset.value);
+        if (!Number.isInteger(selected) || selected < 1 || selected > 3) return;
+        choices[trait] = selected;
+        group.querySelectorAll('.choice').forEach((option) => {
+          const active = option === button;
+          option.classList.toggle('selected', active);
+          option.setAttribute('aria-pressed', String(active));
+        });
+      } else return;
       updatePreview();
     });
   });
   nameInput.addEventListener('input', updatePreview);
 
   confirmCharacter.addEventListener('click', () => {
+    const selectedChoices = normalizeChoices(choices);
     const prince = createCharacterEntity({
       name: nameInput.value.trim() || 'Nameless Soul', role: 'prince', unlocked: true,
-      appearance: { ...colors }, level: 1, xp: 0, soulLevel: 1, soulXp: 0
+      appearance: { ...colors }, choices: selectedChoices, level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
-    const initialSoldier = createCharacterEntity({
+    const firstSoldierChoices = randomFirstLifeChoices();
+    const firstSoldier = createCharacterEntity({
       name: `${prince.name}'s Guard`, role: 'soldier', unlocked: true,
-      appearance: { ...colors }, level: 1, xp: 0, soulLevel: 1, soulXp: 0
+      appearance: { ...colors }, choices: firstSoldierChoices, level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
-    const army = createArmyHierarchy(prince, initialSoldier);
+    const army = createArmyHierarchy(prince, firstSoldier);
     const save = {
-      version: 1,
-      createdAt: new Date().toISOString(),
-      journeyStarted: true,
-      characters: [prince, initialSoldier],
-      activeCharacterId: prince.id,
-      activeCharacter: prince,
-      army: { commandTree: army, maxDirectSubordinates: 3, initialSoldierId: initialSoldier.id }
+      version: 1, createdAt: new Date().toISOString(), journeyStarted: true,
+      characters: [prince, firstSoldier], activeCharacterId: prince.id, activeCharacter: prince,
+      army: { commandTree: army, maxDirectSubordinates: 3, initialSoldierId: firstSoldier.id }
     };
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -157,8 +176,7 @@
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     viewportWidth = Math.max(1, bounds.width || document.documentElement.clientWidth);
     viewportHeight = Math.max(1, bounds.height || document.documentElement.clientHeight);
-    canvas.width = Math.floor(viewportWidth * ratio);
-    canvas.height = Math.floor(viewportHeight * ratio);
+    canvas.width = Math.floor(viewportWidth * ratio); canvas.height = Math.floor(viewportHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(viewportWidth / 9))) }, () => createParticle(true));
   }

@@ -1,82 +1,45 @@
-/* Palette-driven tactical token preview; classes are shared with battlefield tokens. */
-.character-preview {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-width: 0;
-  background: radial-gradient(ellipse at 50% 34%, rgba(116,167,171,.12), transparent 66%), linear-gradient(160deg,rgba(20,29,31,.82),rgba(7,11,13,.92));
-}
-.character-preview::before,
-.character-preview::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 72px;
-  width: 116px;
-  height: 116px;
-  border: 1px solid rgba(164,216,223,.12);
-  pointer-events: none;
-  transform: translate(-50%,-50%) rotate(45deg);
-  box-shadow: inset 0 0 24px rgba(164,216,223,.025),0 0 20px rgba(164,216,223,.035);
-}
-.character-preview::after { width:104px; height:104px; border-color:rgba(164,216,223,.08); transform:translate(-50%,-50%); border-radius:50%; }
-
-/* A full-width flex mount prevents grid/layout rules from shifting the token. */
-.character-preview #character-token-preview {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 144px;
-  min-height: 144px;
-  margin: 0 auto 8px;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.character-preview #character-token-preview .tactical-token {
-  display: block;
-  width: 124px;
-  height: 124px;
-  max-width: none;
-  margin: 0 auto;
-  overflow: visible;
-  flex: none;
-  transform: none;
-  filter: drop-shadow(0 0 9px rgba(127,207,211,.2));
-}
-.character-preview .token-shadow { fill:rgba(0,0,0,.52); }
-.character-preview .token-outer-rim { fill:rgba(8,13,15,.92); stroke-width:5; }
-.character-preview .token-ring { fill:none; stroke-width:2.2; }
-.character-preview .token-fill { stroke:rgba(223,239,231,.78); stroke-width:1.4; }
-.character-preview .token-core-shade { fill:rgba(7,14,16,.14); }
-.character-preview .token-split { fill:none; stroke:rgba(236,243,230,.38); stroke-width:.8; }
-.character-preview .token-highlight { fill:none; stroke:rgba(237,245,232,.28); stroke-width:1.1; }
-.character-preview .token-facing { fill:var(--secondary-light); stroke:rgba(245,255,249,.95); stroke-width:.8; filter:drop-shadow(0 0 3px rgba(164,216,223,.8)); }
-.character-preview .token-facing-line { fill:none; stroke:var(--secondary-light); stroke-width:1.1; }
-.character-preview .token-prince-crown { fill:none; stroke:var(--secondary-light); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 3px rgba(164,216,223,.55)); }
-.character-preview .token-prince-arc { fill:none; stroke:var(--secondary-accent); stroke-width:1.5; }
-.character-preview .token-jewel { fill:var(--secondary-light); stroke:var(--secondary-accent); stroke-width:1; }
-.character-preview .token-jewel-small { fill:var(--secondary-light); opacity:.8; }
-.character-preview .token-rank-mark { fill:none; stroke:var(--secondary-light); stroke-width:1.3; }
-.character-preview .token-rivet { fill:var(--secondary-light); stroke:rgba(8,14,16,.8); stroke-width:.8; }
-.character-preview .token-embers { fill:#c6e8e5; filter:drop-shadow(0 0 4px rgba(170,231,231,.85)); }
+/* Luminous elven-silver token, compact palette selectors and readable stat groups. */
+.character-preview { position:relative; isolation:isolate; overflow:visible; min-width:0; text-align:center; background:radial-gradient(ellipse at 50% 30%,rgba(116,167,171,.11),transparent 66%),linear-gradient(160deg,rgba(20,29,31,.82),rgba(7,11,13,.92)); }
+.character-preview #character-token-preview { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:130px; min-height:130px; margin:0 auto 2px; overflow:visible; }
+.character-preview #character-token-preview .tactical-token { display:block; width:118px; height:118px; max-width:none; margin:0 auto; flex:none; transform:none; overflow:visible; filter:drop-shadow(0 0 10px rgba(220,237,235,.22)); }
+.character-preview .token-shadow { fill:rgba(0,0,0,.48); }
+.character-preview .token-outer-rim { fill:rgba(8,13,15,.9); stroke:#f0f3ef; stroke-width:2.1; filter:url(#token-silver-glow); }
+.character-preview .token-ring { fill:none; stroke:rgba(198,211,209,.94); stroke-width:1; }
+.character-preview .token-fill { stroke:rgba(223,239,231,.7); stroke-width:1.2; }
+.character-preview .token-core-shade { fill:rgba(7,14,16,.12); }
+.character-preview .token-split { fill:none; stroke:rgba(245,248,244,.55); stroke-width:.7; }
+.character-preview .token-highlight { fill:none; stroke:rgba(255,255,255,.4); stroke-width:1; }
+.character-preview .token-facing { fill:#fff; stroke:#dce7e4; stroke-width:.7; filter:drop-shadow(0 0 4px rgba(255,255,255,.8)); }
+.character-preview .token-prince-crown,.character-preview .token-prince-arc,.character-preview .token-filigree { fill:none; stroke:#f4f6f2; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px rgba(255,255,255,.72)); }
+.character-preview .token-prince-crown { stroke-width:1.45; }
+.character-preview .token-jewel { fill:#fff; stroke:#cbd6d3; stroke-width:.8; }
+.character-preview .token-rank-mark { fill:none; stroke:#f4f6f2; stroke-width:1; }
+.character-preview .token-rivet { fill:#f5f7f4; stroke:rgba(30,37,38,.85); stroke-width:.7; }
+.character-preview .token-embers { fill:#e7f2ef; filter:drop-shadow(0 0 3px rgba(230,246,242,.85)); }
 .character-preview .ember { animation:token-drift 4.8s ease-in-out infinite alternate; }
-.character-preview .ember-b { animation-delay:-1.6s; }.character-preview .ember-c { animation-delay:-3.2s; }.character-preview .ember-d { animation-delay:-.8s; }.character-preview .ember-e { animation-delay:-2.4s; }.character-preview .ember-f { animation-delay:-4s; }
+.character-preview .ember-b { animation-delay:-1.6s; }.character-preview .ember-c { animation-delay:-3.2s; }.character-preview .ember-d { animation-delay:-.8s; }.character-preview .ember-e { animation-delay:-2.4s; }
 
-/* Tactile square color swatches with accessible labels in the markup. */
-.color-choices { grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
-.color-choices .choice { display:grid; min-width:0; min-height:36px; padding:4px; place-items:center; border-color:transparent; background:transparent; }
-.color-choices .choice:hover, .color-choices .choice:focus-visible { border-color:rgba(164,216,223,.44); background:rgba(40,66,68,.22); }
-.color-choices .choice.selected { border-color:rgba(164,216,223,.82); background:rgba(40,66,68,.3); box-shadow:0 0 12px rgba(106,192,202,.22), inset 0 0 8px rgba(106,192,202,.12); }
-.swatch { display:block; width:19px; height:19px; border:1px solid rgba(226,237,229,.48); border-radius:2px; box-shadow:0 1px 5px rgba(0,0,0,.45), inset 0 0 5px rgba(255,255,255,.15); }
+.kingdom-colors { display:flex; justify-content:center; gap:8px; margin:0 auto 9px; }
+.color-picker { position:relative; flex:1 1 0; min-width:0; max-width:110px; }
+.color-picker summary { display:flex; align-items:center; justify-content:center; gap:7px; min-height:32px; padding:4px 7px; border:1px solid rgba(164,216,223,.22); color:#c9d5d1; background:rgba(7,12,14,.7); font-size:.55rem; letter-spacing:.08em; list-style:none; cursor:pointer; }
+.color-picker summary::-webkit-details-marker { display:none; }
+.color-picker summary::after { content:'⌄'; color:rgba(228,237,232,.68); }
+.color-picker[open] summary { border-color:rgba(230,242,237,.66); box-shadow:0 0 10px rgba(220,237,235,.1); }
+.color-picker .swatch { display:block; width:13px; height:13px; border:1px solid rgba(240,245,240,.55); border-radius:2px; box-shadow:0 0 5px rgba(0,0,0,.45); }
+.picker-options { position:absolute; z-index:5; top:calc(100% + 4px); left:0; right:0; display:grid; grid-template-columns:repeat(4,1fr); gap:3px; padding:5px; border:1px solid rgba(184,204,199,.35); background:rgba(6,10,12,.98); box-shadow:0 8px 20px rgba(0,0,0,.45); }
+.picker-options .choice { display:grid; min-width:0; min-height:25px; padding:3px; place-items:center; border:1px solid transparent; background:transparent; cursor:pointer; }
+.picker-options .choice:hover,.picker-options .choice:focus-visible { border-color:rgba(210,228,222,.45); outline:none; }
+.picker-options .choice.selected { border-color:#edf4ee; box-shadow:0 0 8px rgba(239,248,241,.45); }
+.picker-options .swatch { width:14px; height:14px; }
 .swatch[data-color="Red"] { background:#983b3c; }.swatch[data-color="Blue"] { background:#3d6685; }.swatch[data-color="Green"] { background:#52704f; }.swatch[data-color="Yellow"] { background:#a18a45; }.swatch[data-color="White"] { background:#c5c6b8; }.swatch[data-color="Black"] { background:#292d2f; }.swatch[data-color="Purple"] { background:#70527c; }
-.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-@keyframes token-drift { from { opacity:.22; transform:translateY(3px); } to { opacity:1; transform:translateY(-4px); } }
-@media (max-width:420px) { .character-preview #character-token-preview { height:132px; min-height:132px; } .character-preview #character-token-preview .tactical-token { width:116px;height:116px; } .swatch { width:17px;height:17px; } .color-choices { gap:3px; } }
+.preview-attributes { text-align:left; }
+.preview-attributes h4 { margin:7px 0 3px; color:#d5dfda; font-size:.55rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase; }
+.preview-attributes .stat-list { gap:3px; }
+.preview-attributes .stat-list div { font-size:.56rem; }
+.primary-stat-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px!important; }
+.primary-stat-list div { display:flex; flex-direction:column; gap:1px!important; }
+.primary-stat-list dt { font-size:.48rem; }
+.primary-stat-list dd { color:#e2e8e1; }
+@keyframes token-drift { from { opacity:.25; transform:translateY(2px); } to { opacity:1; transform:translateY(-3px); } }
+@media (max-width:420px) { .character-preview #character-token-preview { height:122px; min-height:122px; }.character-preview #character-token-preview .tactical-token { width:112px;height:112px; }.color-picker summary { gap:4px;padding:4px 3px;font-size:.5rem; } }
 @media (prefers-reduced-motion:reduce) { .character-preview .token-embers .ember { animation:none; } }

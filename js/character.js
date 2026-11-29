@@ -1,18 +1,45 @@
 (() => {
   'use strict';
 
-  const BASE_STATS = Object.freeze({ hp: 100, attack: 10, defense: 8 });
-  const STAT_GROWTH = Object.freeze({ hp: 20, attack: 2, defense: 1 });
+  const BASE_PRIMARY_STATS = Object.freeze({ strength: 8, agility: 8, intelligence: 8 });
+  const GROWTH_PER_LEVEL = Object.freeze({ strength: 2, agility: 2, intelligence: 2 });
   const MAX_SUBORDINATES = 3;
   const RANKS_BY_DISTANCE = Object.freeze(['Prince', 'Warden', 'Knight', 'Squire', 'Soldier']);
+  const CHOICE_KEYS = Object.freeze(['questionOne', 'questionTwo', 'questionThree']);
 
-  function calculateStats(level = 1, soulLevel = 1, baseStats = BASE_STATS) {
+  function normalizeChoices(choices = {}) {
+    return Object.fromEntries(CHOICE_KEYS.map((key) => {
+      const value = Number(choices[key]);
+      return [key, Number.isInteger(value) && value >= 1 && value <= 3 ? value : 1];
+    }));
+  }
+
+  // Each response independently selects a value on one primary-stat axis, yielding 27 unique triples.
+  function primaryStatsFromChoices(choices = {}, baseStats = BASE_PRIMARY_STATS) {
+    const selected = normalizeChoices(choices);
+    return {
+      strength: (Number(baseStats.strength) || 0) + selected.questionOne,
+      agility: (Number(baseStats.agility) || 0) + selected.questionTwo,
+      intelligence: (Number(baseStats.intelligence) || 0) + selected.questionThree
+    };
+  }
+
+  function calculateStats(level = 1, soulLevel = 1, baseStats = BASE_PRIMARY_STATS, choices = {}) {
     const progression = Math.max(1, Number(level) || 1) * Math.max(1, Number(soulLevel) || 1);
     const growth = progression - 1;
-    return Object.fromEntries(Object.entries(baseStats).map(([stat, base]) => [
+    const chosen = primaryStatsFromChoices(choices, baseStats);
+    const primary = Object.fromEntries(Object.entries(chosen).map(([stat, value]) => [
       stat,
-      Math.round(base + (STAT_GROWTH[stat] || 0) * growth)
+      Math.max(1, Math.round(value + (GROWTH_PER_LEVEL[stat] || 0) * growth))
     ]));
+    return {
+      ...primary,
+      hp: primary.strength * 10,
+      attack: primary.strength * 2 + Math.floor(primary.intelligence / 3),
+      defense: primary.strength + primary.agility,
+      attackSpeed: primary.agility,
+      criticalRate: Math.min(75, primary.agility + Math.floor(primary.intelligence / 2))
+    };
   }
 
   function createCharacterEntity({
@@ -21,11 +48,12 @@
     role = 'soldier',
     unlocked = true,
     appearance = {},
+    choices = {},
     level = 1,
     xp = 0,
     soulLevel = 1,
     soulXp = 0,
-    baseStats = BASE_STATS
+    baseStats = BASE_PRIMARY_STATS
   } = {}) {
     const safeLevel = Math.max(1, Number(level) || 1);
     const safeSoulLevel = Math.max(1, Number(soulLevel) || 1);
@@ -33,6 +61,7 @@
       ? globalThis.crypto.randomUUID()
       : `soul-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     const colors = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
+    const safeChoices = normalizeChoices(choices);
 
     return {
       id: characterId,
@@ -43,7 +72,8 @@
         primaryColor: colors.includes(appearance.primaryColor) ? appearance.primaryColor : 'Red',
         secondaryColor: colors.includes(appearance.secondaryColor) ? appearance.secondaryColor : 'Blue'
       },
-      stats: calculateStats(safeLevel, safeSoulLevel, baseStats),
+      choices: safeChoices,
+      stats: calculateStats(safeLevel, safeSoulLevel, baseStats, safeChoices),
       level: safeLevel,
       xp: Math.max(0, Number(xp) || 0),
       soulLevel: safeSoulLevel,
@@ -51,27 +81,21 @@
     };
   }
 
+  function randomFirstLifeChoices(random = Math.random) {
+    return Object.fromEntries(CHOICE_KEYS.map((key) => [key, 1 + Math.floor(random() * 3)]));
+  }
+
   function rankForDistance(distance) {
     return RANKS_BY_DISTANCE[Math.min(Math.max(0, distance), RANKS_BY_DISTANCE.length - 1)];
   }
-
   function createArmyNode(characterId, subordinateIds = []) {
-    if (subordinateIds.length > MAX_SUBORDINATES) {
-      throw new RangeError(`An army unit can have at most ${MAX_SUBORDINATES} direct subordinates.`);
-    }
+    if (subordinateIds.length > MAX_SUBORDINATES) throw new RangeError(`An army unit can have at most ${MAX_SUBORDINATES} direct subordinates.`);
     return { characterId, subordinates: subordinateIds.map((id) => createArmyNode(id)) };
   }
-
   function assignArmyRanks(node, distance = 0) {
     const depth = Math.max(0, Number(distance) || 0);
-    return {
-      ...node,
-      distanceFromPrince: depth,
-      rank: rankForDistance(depth),
-      subordinates: (node.subordinates || []).map((child) => assignArmyRanks(child, depth + 1))
-    };
+    return { ...node, distanceFromPrince: depth, rank: rankForDistance(depth), subordinates: (node.subordinates || []).map((child) => assignArmyRanks(child, depth + 1)) };
   }
-
   function createArmyHierarchy(prince, firstSoldier) {
     if (prince.role !== 'prince') throw new TypeError('The army root must be a prince.');
     if (firstSoldier.role === 'prince') throw new TypeError('A subordinate cannot outrank the prince.');
@@ -79,12 +103,7 @@
   }
 
   globalThis.SouldiersCharacter = Object.freeze({
-    createCharacterEntity,
-    calculateStats,
-    createArmyHierarchy,
-    createArmyNode,
-    assignArmyRanks,
-    rankForDistance,
-    MAX_SUBORDINATES
+    createCharacterEntity, calculateStats, primaryStatsFromChoices, normalizeChoices, randomFirstLifeChoices,
+    createArmyHierarchy, createArmyNode, assignArmyRanks, rankForDistance, MAX_SUBORDINATES
   });
 })();
