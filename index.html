@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./css/character-preview.css" />
+    <link rel="stylesheet" href="./css/character-preview-refinements.css" />
     <link rel="stylesheet" href="./css/viewport-fix.css" />
     <script src="./js/character.js" defer></script>
     <script src="./js/character-token.js" defer></script>
@@ -37,15 +38,30 @@
                 <label class="field-label" for="characterName">Name</label>
                 <input id="characterName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Name your soul" />
               </div>
-              <fieldset class="trait-group" data-trait="questionOne"><legend>Question I</legend><div class="choice-row">
-                <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button><button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button><button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
-              </div></fieldset>
-              <fieldset class="trait-group" data-trait="questionTwo"><legend>Question II</legend><div class="choice-row">
-                <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button><button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button><button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
-              </div></fieldset>
-              <fieldset class="trait-group" data-trait="questionThree"><legend>Question III</legend><div class="choice-row">
-                <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button><button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button><button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
-              </div></fieldset>
+              <fieldset class="trait-group" data-trait="questionOne">
+                <legend>Question I</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button>
+                  <button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button>
+                  <button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
+                </div>
+              </fieldset>
+              <fieldset class="trait-group" data-trait="questionTwo">
+                <legend>Question II</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button>
+                  <button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button>
+                  <button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
+                </div>
+              </fieldset>
+              <fieldset class="trait-group" data-trait="questionThree">
+                <legend>Question III</legend>
+                <div class="choice-row">
+                  <button type="button" class="choice selected" data-value="1" aria-pressed="true">Option A</button>
+                  <button type="button" class="choice" data-value="2" aria-pressed="false">Option B</button>
+                  <button type="button" class="choice" data-value="3" aria-pressed="false">Option C</button>
+                </div>
+              </fieldset>
             </div>
 
             <aside class="character-preview" aria-live="polite" aria-label="Character token and attributes">
@@ -54,7 +70,7 @@
               <p class="level-line">Level <span id="previewLevel">1</span></p>
               <div class="kingdom-colors" aria-label="Token colors">
                 <details class="color-picker" data-trait="primaryColor">
-                  <summary><span class="picker-label">Primary</span><span class="swatch" data-color="Red" aria-hidden="true"></span></summary>
+                  <summary aria-label="Choose primary color"><span class="picker-label">Primary</span><span class="swatch" data-color="Red" aria-hidden="true"></span></summary>
                   <div class="picker-options" role="group" aria-label="Primary color">
                     <button type="button" class="choice selected" data-value="Red" aria-label="Primary color: Red" title="Red" aria-pressed="true"><span class="swatch" data-color="Red" aria-hidden="true"></span></button>
                     <button type="button" class="choice" data-value="Blue" aria-label="Primary color: Blue" title="Blue" aria-pressed="false"><span class="swatch" data-color="Blue" aria-hidden="true"></span></button>
@@ -66,7 +82,7 @@
                   </div>
                 </details>
                 <details class="color-picker" data-trait="secondaryColor">
-                  <summary><span class="picker-label">Secondary</span><span class="swatch" data-color="Blue" aria-hidden="true"></span></summary>
+                  <summary aria-label="Choose secondary color"><span class="picker-label">Secondary</span><span class="swatch" data-color="Blue" aria-hidden="true"></span></summary>
                   <div class="picker-options" role="group" aria-label="Secondary color">
                     <button type="button" class="choice" data-value="Red" aria-label="Secondary color: Red" title="Red" aria-pressed="false"><span class="swatch" data-color="Red" aria-hidden="true"></span></button>
                     <button type="button" class="choice selected" data-value="Blue" aria-label="Secondary color: Blue" title="Blue" aria-pressed="true"><span class="swatch" data-color="Blue" aria-hidden="true"></span></button>

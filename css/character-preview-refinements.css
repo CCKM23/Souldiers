@@ -1,0 +1,103 @@
+/* Character preview alignment refinements. */
+.character-preview h4 { display: none; }
+
+/* One stat per row keeps even long labels on a single line. */
+.character-preview .primary-stat-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 0;
+}
+.character-preview .primary-stat-list > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+  text-align: left;
+}
+.character-preview .primary-stat-list dt {
+  min-height: 0;
+  font-size: .62rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.character-preview .primary-stat-list dd {
+  flex: none;
+  margin: 0;
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Triggers are only the current square swatch—no text or disclosure arrow. */
+.character-preview .color-picker summary {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0 auto;
+  padding: 0;
+  place-items: center;
+  gap: 0;
+  border: 1px solid rgba(164,216,223,.36);
+  border-radius: 2px;
+  background: rgba(7,12,14,.86);
+  font-size: 0;
+  line-height: 0;
+}
+.character-preview .color-picker summary .picker-label { display: none; }
+.character-preview .color-picker summary::after { content: none; }
+.character-preview .color-picker summary .swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid rgba(240,245,240,.62);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.character-preview .color-picker[open] summary { border-color: #e5edf5; }
+
+/* Align the selection frame directly with the colored square in each option. */
+.character-preview .picker-options .choice {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  margin: 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  box-shadow: none;
+  line-height: 0;
+}
+.character-preview .picker-options .choice.selected {
+  border-color: transparent;
+  box-shadow: none;
+}
+.character-preview .picker-options .choice .swatch {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid rgba(240,245,240,.62);
+  border-radius: 2px;
+  box-shadow: none;
+}
+.character-preview .picker-options .choice.selected .swatch {
+  outline: 2px solid #e5edf5;
+  outline-offset: 2px;
+  box-shadow: 0 0 7px rgba(229,237,245,.45);
+}
+.character-preview .picker-options {
+  grid-template-columns: repeat(4, 30px);
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
