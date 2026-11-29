@@ -1,4 +1,4 @@
-/* Luminous elven-silver token, compact palette selectors and core-only attributes. */
+/* Compact, fixed-footprint palette pickers and clearly separated core attributes. */
 .character-preview {
   position: relative;
   isolation: isolate;
@@ -15,55 +15,41 @@
   border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
 .character-preview #character-token-preview .tactical-token {
-  display: block; width: 118px; height: 118px; max-width: none; margin: 0 auto; flex: none;
-  transform: none; overflow: visible; filter: drop-shadow(0 0 8px rgba(220,237,235,.16));
+  display: block; width: 118px; height: 118px; max-width: 100%; margin: 0 auto; flex: none;
+  transform: none; overflow: visible; filter: drop-shadow(0 0 8px rgba(229,237,245,.25));
 }
-.character-preview .token-outer-rim { fill: rgba(8,13,15,.9); stroke: #f0f3ef; stroke-width: 1.35; }
-.character-preview .token-ring { fill: none; stroke: rgba(198,211,209,.94); stroke-width: .8; }
-.character-preview .token-fill { stroke: rgba(223,239,231,.7); stroke-width: 1.1; }
-.character-preview .token-core-shade { fill: rgba(7,14,16,.08); }
-.character-preview .token-split { fill: none; stroke: rgba(245,248,244,.62); stroke-width: .65; }
-.character-preview .token-highlight { fill: none; stroke: rgba(255,255,255,.36); stroke-width: .8; }
-.character-preview .token-facing { fill: #fff; stroke: #dce7e4; stroke-width: .65; filter: drop-shadow(0 0 3px rgba(255,255,255,.72)); }
-.character-preview .token-prince-crown,
-.character-preview .token-braid-a,
-.character-preview .token-braid-b,
-.character-preview .token-tiara-curve {
-  fill: none; stroke: #f4f6f2; stroke-width: .82; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 1.5px rgba(255,255,255,.62));
-}
-.character-preview .token-prince-crown { stroke-width: 1.05; }
-.character-preview .token-jewel { fill: #fff; stroke: #cbd6d3; stroke-width: .65; }
+.character-preview .token-outer-rim { fill: rgba(8,13,15,.9); stroke: #e5edf5; stroke-width: 2.4; }
+.character-preview .token-fill { stroke: none; }
+.character-preview .token-inner-outline { fill: none; stroke: rgba(245,248,252,.72); stroke-width: .8; }
+.character-preview .token-split { fill: none; stroke: rgba(245,248,252,.62); stroke-width: .7; }
 
-.kingdom-colors { position: relative; z-index: 2; display: flex; justify-content: center; gap: 8px; margin: 0 auto 9px; }
+.kingdom-colors { position: relative; z-index: 2; display: flex; justify-content: center; gap: 8px; width: 100%; margin: 0 auto 12px; }
 .color-picker { position: relative; flex: 1 1 0; min-width: 0; max-width: 110px; }
 .color-picker summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 32px; padding: 4px 7px; border: 1px solid rgba(164,216,223,.22); color: #c9d5d1; background: rgba(7,12,14,.7); font-size: .55rem; letter-spacing: .08em; list-style: none; cursor: pointer; }
 .color-picker summary::-webkit-details-marker { display: none; }
 .color-picker summary::after { content: '⌄'; color: rgba(228,237,232,.68); }
 .color-picker[open] summary { border-color: rgba(230,242,237,.66); box-shadow: 0 0 10px rgba(220,237,235,.1); }
-.color-picker .swatch { display: block; width: 13px; height: 13px; border: 1px solid rgba(240,245,240,.55); border-radius: 2px; box-shadow: 0 0 5px rgba(0,0,0,.45); }
-/* Options stay in document flow: opening a palette pushes the stats down instead of overlapping. */
-.picker-options { position: static; display: none; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px; margin-top: 4px; padding: 5px; border: 1px solid rgba(184,204,199,.35); background: rgba(6,10,12,.98); }
+.color-picker .swatch { display: block; width: 13px; height: 13px; flex: none; border: 1px solid rgba(240,245,240,.55); border-radius: 2px; box-shadow: 0 0 5px rgba(0,0,0,.45); }
+/* Absolute popovers stay inside the card and never change its height or shift the stats. */
+.picker-options { position: absolute; z-index: 20; top: calc(100% + 4px); left: 50%; display: none; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px; width: min(148px, calc(100vw - 40px)); max-width: calc(100% + 34px); margin: 0; padding: 5px; border: 1px solid rgba(184,204,199,.45); background: rgba(6,10,12,.98); box-shadow: 0 8px 20px rgba(0,0,0,.5); transform: translateX(-50%); }
 .color-picker[open] .picker-options { display: grid; }
 .picker-options .choice { display: grid; min-width: 0; min-height: 25px; padding: 3px; place-items: center; border: 1px solid transparent; background: transparent; cursor: pointer; }
 .picker-options .choice:hover, .picker-options .choice:focus-visible { border-color: rgba(210,228,222,.45); outline: none; }
 .picker-options .choice.selected { border-color: #edf4ee; box-shadow: 0 0 8px rgba(239,248,241,.45); }
 .picker-options .swatch { width: 14px; height: 14px; }
 .swatch[data-color="Red"] { background:#983b3c; }.swatch[data-color="Blue"] { background:#3d6685; }.swatch[data-color="Green"] { background:#52704f; }.swatch[data-color="Yellow"] { background:#a18a45; }.swatch[data-color="White"] { background:#c5c6b8; }.swatch[data-color="Black"] { background:#292d2f; }.swatch[data-color="Purple"] { background:#70527c; }
-.preview-attributes { text-align: left; }
-.preview-attributes h4 { margin: 7px 0 3px; color: #d5dfda; font-size: .55rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
-.preview-attributes .stat-list { gap: 3px; }
-.preview-attributes .stat-list div { font-size: .56rem; }
-.primary-stat-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px !important; }
-.primary-stat-list div { display: flex; flex-direction: column; gap: 1px !important; }
-.primary-stat-list dt { font-size: .48rem; }
-.primary-stat-list dd { color: #e2e8e1; }
+.preview-attributes { min-width: 0; text-align: left; }
+.preview-attributes h4 { margin: 7px 0 5px; color: #d5dfda; font-size: .55rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+.primary-stat-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 0; }
+.primary-stat-list div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; padding: 0 3px; text-align: center; }
+.primary-stat-list dt { min-height: 2.4em; color: var(--muted); font-size: clamp(.46rem,1.8vw,.58rem); line-height: 1.2; overflow-wrap: anywhere; }
+.primary-stat-list dd { margin: 0; color: #e2e8e1; font-size: .7rem; font-variant-numeric: tabular-nums; }
 .name-field { margin-bottom: 30px; }
 .name-field .name-input { margin-bottom: 0; }
-.character-controls .trait-group:first-of-type { margin-top: 0; }
+.creation-controls .trait-group:first-of-type { margin-top: 0; }
 @media (max-width: 420px) {
   .character-preview #character-token-preview { height: 122px; min-height: 122px; }
   .character-preview #character-token-preview .tactical-token { width: 112px; height: 112px; }
   .color-picker summary { gap: 4px; padding: 4px 3px; font-size: .5rem; }
+  .primary-stat-list { gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .character-preview .token-embers .ember { animation: none; } }

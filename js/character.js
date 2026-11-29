@@ -1,12 +1,12 @@
 (() => {
   'use strict';
 
-  const BASE_PRIMARY_STATS = Object.freeze({ strength: 8, agility: 8, intelligence: 8 });
+  const BASE_PRIMARY_STATS = Object.freeze({ strength: 10, agility: 10, intelligence: 10 });
   const GROWTH_PER_LEVEL = Object.freeze({ strength: 2, agility: 2, intelligence: 2 });
   const MAX_SUBORDINATES = 3;
   const RANKS_BY_DISTANCE = Object.freeze(['Prince', 'Warden', 'Knight', 'Squire', 'Soldier']);
   const CHOICE_KEYS = Object.freeze(['questionOne', 'questionTwo', 'questionThree']);
-  const QUESTION_WEIGHTS = Object.freeze([1, 3, 9]);
+  const STAT_BY_OPTION = Object.freeze(['strength', 'agility', 'intelligence']);
 
   function normalizeChoices(choices = {}) {
     return Object.fromEntries(CHOICE_KEYS.map((key) => {
@@ -15,14 +15,16 @@
     }));
   }
 
-  // Each response routes its weighted point to the selected attribute. Base-3 positional
-  // weights preserve 27 distinguishable stat triples while keeping each question's choice axis.
+  // Every answer adds exactly one point to the selected attribute, regardless of question.
   function primaryStatsFromChoices(choices = {}, baseStats = BASE_PRIMARY_STATS) {
     const selected = normalizeChoices(choices);
-    const values = { strength: Number(baseStats.strength) || 0, agility: Number(baseStats.agility) || 0, intelligence: Number(baseStats.intelligence) || 0 };
-    CHOICE_KEYS.forEach((key, index) => {
-      const target = ['strength', 'agility', 'intelligence'][selected[key] - 1];
-      values[target] += QUESTION_WEIGHTS[index];
+    const values = {
+      strength: Number(baseStats.strength) || 0,
+      agility: Number(baseStats.agility) || 0,
+      intelligence: Number(baseStats.intelligence) || 0
+    };
+    CHOICE_KEYS.forEach((key) => {
+      values[STAT_BY_OPTION[selected[key] - 1]] += 1;
     });
     return values;
   }
@@ -32,7 +34,8 @@
     const growth = progression - 1;
     const chosen = primaryStatsFromChoices(choices, baseStats);
     const primary = Object.fromEntries(Object.entries(chosen).map(([stat, value]) => [
-      stat, Math.max(1, Math.round(value + (GROWTH_PER_LEVEL[stat] || 0) * growth))
+      stat,
+      Math.max(1, Math.round(value + (GROWTH_PER_LEVEL[stat] || 0) * growth))
     ]));
     return {
       ...primary,

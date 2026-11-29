@@ -3,9 +3,8 @@
 
   const SAVE_KEY = 'souldiers_save_data';
   const characterApi = window.SouldiersCharacter;
-  const tokenApi = window.SouldiersCharacterToken;
   const { createCharacterEntity, calculateStats, createArmyHierarchy, normalizeChoices, randomFirstLifeChoices } = characterApi;
-  const { renderCharacterToken } = tokenApi;
+  const { renderCharacterToken } = window.SouldiersCharacterToken;
   const COLORS = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
   const CHOICE_KEYS = ['questionOne', 'questionTwo', 'questionThree'];
 
@@ -37,66 +36,46 @@
   let viewportHeight = 0;
 
   function readSaveData() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (error) {
-      console.warn('Souldiers save data could not be read.', error);
-      return null;
-    }
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch (error) { console.warn('Souldiers save data could not be read.', error); return null; }
   }
-
   function hasSaveData() {
-    try {
-      return localStorage.getItem(SAVE_KEY) !== null;
-    } catch (error) {
-      console.warn('Souldiers save data is unavailable in this browser.', error);
-      return false;
-    }
+    try { return localStorage.getItem(SAVE_KEY) !== null; }
+    catch (error) { console.warn('Souldiers save data is unavailable in this browser.', error); return false; }
   }
-
   function makeButton(label, action, primary = false) {
     const button = document.createElement('button');
     button.className = `menu-button${primary ? ' primary' : ''}`;
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', action);
+    button.type = 'button'; button.textContent = label; button.addEventListener('click', action);
     return button;
   }
-
   function showScreen(screen) {
     titleScreen.hidden = screen !== titleScreen;
     characterScreen.hidden = screen !== characterScreen;
     journeyScreen.hidden = screen !== journeyScreen;
   }
-
   function renderMenu() {
     menu.replaceChildren();
-    if (hasSaveData()) {
-      menu.append(makeButton('Continue', continueGame, true));
-    }
+    if (hasSaveData()) menu.append(makeButton('Continue', continueGame, true));
     menu.append(makeButton('New Game', openCharacterCreation));
   }
-
-  function updateColorPickerSelection(group, selectedValue) {
+  function setColorPicker(group, color) {
     group.querySelectorAll('.choice').forEach((button) => {
-      const selected = button.dataset.value === selectedValue;
+      const selected = button.dataset.value === color;
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
     const swatch = group.querySelector('summary .swatch');
-    if (swatch) swatch.dataset.color = selectedValue;
+    if (swatch) swatch.dataset.color = color;
   }
-
   function resetCreationDefaults() {
     nameInput.value = '';
     Object.assign(colors, { primaryColor: 'Red', secondaryColor: 'Blue' });
     Object.assign(choices, { questionOne: 1, questionTwo: 1, questionThree: 1 });
-
     document.querySelectorAll('[data-trait]').forEach((group) => {
       const trait = group.dataset.trait;
       if (trait === 'primaryColor' || trait === 'secondaryColor') {
-        updateColorPickerSelection(group, colors[trait]);
+        setColorPicker(group, colors[trait]);
         group.open = false;
       } else if (CHOICE_KEYS.includes(trait)) {
         group.querySelectorAll('.choice').forEach((button) => {
@@ -108,53 +87,38 @@
     });
     updatePreview();
   }
-
   function openCharacterCreation() {
     resetCreationDefaults();
     showScreen(characterScreen);
     updatePreview();
     nameInput.focus({ preventScroll: true });
   }
-
   function continueGame() {
     const save = readSaveData();
-    const character = save && (
-      save.activeCharacter ||
-      save.characters?.find((entry) => entry.id === save.activeCharacterId) ||
-      save.characters?.[0]
-    );
+    const character = save && (save.activeCharacter || save.characters?.find((entry) => entry.id === save.activeCharacterId) || save.characters?.[0]);
     const caption = character
-      ? `${character.name} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '��'} · Defense ${character.stats?.defense ?? '—'}`
+      ? `${character.name} · Level ${character.level} · HP ${character.stats?.hp ?? '—'} · Attack ${character.stats?.attack ?? '—'} · Defense ${character.stats?.defense ?? '—'}`
       : '';
     showJourney('Loading Saved Soul...', caption);
   }
-
   function updatePreview() {
     const name = nameInput.value.trim() || 'Nameless Soul';
     const stats = calculateStats(1, 1, undefined, choices);
     previewName.textContent = name;
-    Object.entries(statElements).forEach(([stat, element]) => {
-      element.textContent = String(stats[stat]);
-    });
+    Object.entries(statElements).forEach(([stat, element]) => { element.textContent = String(stats[stat]); });
     tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} and ${colors.secondaryColor}`);
     tokenPreview.replaceChildren();
-    tokenPreview.insertAdjacentHTML('beforeend', renderCharacterToken({
-      rank: 'Prince',
-      primaryColor: colors.primaryColor,
-      secondaryColor: colors.secondaryColor
-    }));
+    tokenPreview.insertAdjacentHTML('beforeend', renderCharacterToken({ primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor }));
   }
-
   document.querySelectorAll('[data-trait]').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('.choice');
       if (!button) return;
       const trait = group.dataset.trait;
-
       if (trait === 'primaryColor' || trait === 'secondaryColor') {
         if (!COLORS.includes(button.dataset.value)) return;
         colors[trait] = button.dataset.value;
-        updateColorPickerSelection(group, colors[trait]);
+        setColorPicker(group, colors[trait]);
         group.open = false;
       } else if (CHOICE_KEYS.includes(trait)) {
         const selected = Number(button.dataset.value);
@@ -165,50 +129,18 @@
           option.classList.toggle('selected', active);
           option.setAttribute('aria-pressed', String(active));
         });
-      } else {
-        return;
-      }
+      } else return;
       updatePreview();
     });
   });
-
   nameInput.addEventListener('input', updatePreview);
 
   confirmCharacter.addEventListener('click', () => {
     const selectedChoices = normalizeChoices(choices);
-    const prince = createCharacterEntity({
-      name: nameInput.value.trim() || 'Nameless Soul',
-      role: 'prince',
-      unlocked: true,
-      appearance: { ...colors },
-      choices: selectedChoices,
-      level: 1,
-      xp: 0,
-      soulLevel: 1,
-      soulXp: 0
-    });
-    const firstSoldier = createCharacterEntity({
-      name: `${prince.name}'s Guard`,
-      role: 'soldier',
-      unlocked: true,
-      appearance: { ...colors },
-      choices: randomFirstLifeChoices(),
-      level: 1,
-      xp: 0,
-      soulLevel: 1,
-      soulXp: 0
-    });
+    const prince = createCharacterEntity({ name: nameInput.value.trim() || 'Nameless Soul', role: 'prince', unlocked: true, appearance: { ...colors }, choices: selectedChoices, level: 1, xp: 0, soulLevel: 1, soulXp: 0 });
+    const firstSoldier = createCharacterEntity({ name: `${prince.name}'s Guard`, role: 'soldier', unlocked: true, appearance: { ...colors }, choices: randomFirstLifeChoices(), level: 1, xp: 0, soulLevel: 1, soulXp: 0 });
     const army = createArmyHierarchy(prince, firstSoldier);
-    const save = {
-      version: 1,
-      createdAt: new Date().toISOString(),
-      journeyStarted: true,
-      characters: [prince, firstSoldier],
-      activeCharacterId: prince.id,
-      activeCharacter: prince,
-      army: { commandTree: army, maxDirectSubordinates: 3, initialSoldierId: firstSoldier.id }
-    };
-
+    const save = { version: 1, createdAt: new Date().toISOString(), journeyStarted: true, characters: [prince, firstSoldier], activeCharacterId: prince.id, activeCharacter: prince, army: { commandTree: army, maxDirectSubordinates: 3, initialSoldierId: firstSoldier.id } };
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
       showJourney('STARTING NEW JOURNEY...', `${prince.name} · Prince · Level ${prince.level}`);
@@ -217,83 +149,51 @@
       showJourney('Unable to Save Character', 'Storage is unavailable. Please enable local storage and try again.');
     }
   });
-
   function showJourney(message, caption = '') {
     journeyMessage.textContent = message;
     journeyCaption.textContent = caption;
     journeyCaption.hidden = !caption;
     showScreen(journeyScreen);
   }
-
-  function showTitle() {
-    showScreen(titleScreen);
-    renderMenu();
-  }
-
+  function showTitle() { showScreen(titleScreen); renderMenu(); }
   backButton.addEventListener('click', showTitle);
   cancelCreation.addEventListener('click', showTitle);
   resetButton.addEventListener('click', () => {
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch (error) {
-      console.warn('Could not clear Souldiers save data.', error);
-    }
+    try { localStorage.removeItem(SAVE_KEY); }
+    catch (error) { console.warn('Could not clear Souldiers save data.', error); }
     showTitle();
   });
 
   function createParticle(randomY = false) {
-    return {
-      x: Math.random() * viewportWidth,
-      y: randomY ? Math.random() * viewportHeight : viewportHeight + 8,
-      radius: .5 + Math.random() * 1.5,
-      speed: .12 + Math.random() * .34,
-      drift: (Math.random() - .5) * .22,
-      alpha: .12 + Math.random() * .4,
-      phase: Math.random() * Math.PI * 2
-    };
+    return { x: Math.random() * viewportWidth, y: randomY ? Math.random() * viewportHeight : viewportHeight + 8, radius: .5 + Math.random() * 1.5, speed: .12 + Math.random() * .34, drift: (Math.random() - .5) * .22, alpha: .12 + Math.random() * .4, phase: Math.random() * Math.PI * 2 };
   }
-
   function resizeCanvas() {
     if (!canvas || !context) return;
     const bounds = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     viewportWidth = Math.max(1, bounds.width || document.documentElement.clientWidth);
     viewportHeight = Math.max(1, bounds.height || document.documentElement.clientHeight);
-    canvas.width = Math.floor(viewportWidth * ratio);
-    canvas.height = Math.floor(viewportHeight * ratio);
+    canvas.width = Math.floor(viewportWidth * ratio); canvas.height = Math.floor(viewportHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const particleCount = Math.min(42, Math.max(18, Math.floor(viewportWidth / 9)));
-    particles = Array.from({ length: particleCount }, () => createParticle(true));
+    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(viewportWidth / 9)) }, () => createParticle(true));
   }
-
   function drawParticles(time = 0) {
     if (!context) return;
     context.clearRect(0, 0, viewportWidth, viewportHeight);
     for (const particle of particles) {
-      particle.y -= particle.speed;
-      particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
+      particle.y -= particle.speed; particle.x += particle.drift + Math.sin(time / 1800 + particle.phase) * .12;
       if (particle.y < -8) Object.assign(particle, createParticle(false));
       if (particle.x < -8) particle.x = viewportWidth + 8;
       if (particle.x > viewportWidth + 8) particle.x = -8;
-      context.beginPath();
-      context.fillStyle = `rgba(174,225,228,${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
-      context.shadowBlur = 9;
-      context.shadowColor = 'rgba(125,214,222,.7)';
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
+      context.beginPath(); context.fillStyle = `rgba(174,225,228,${particle.alpha * (.72 + Math.sin(time / 700 + particle.phase) * .28)})`;
+      context.shadowBlur = 9; context.shadowColor = 'rgba(125,214,222,.7)'; context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2); context.fill();
     }
-    context.shadowBlur = 0;
-    animationFrame = window.requestAnimationFrame(drawParticles);
+    context.shadowBlur = 0; animationFrame = window.requestAnimationFrame(drawParticles);
   }
-
-  // Render the menu independently so the title actions remain available even if
-  // optional canvas animation or character-preview rendering is unavailable.
   renderMenu();
   updatePreview();
   resizeCanvas();
-  if (context && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    animationFrame = window.requestAnimationFrame(drawParticles);
-  }
+  if (context && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) animationFrame = window.requestAnimationFrame(drawParticles);
   window.addEventListener('resize', resizeCanvas, { passive: true });
   window.visualViewport?.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('pagehide', () => window.cancelAnimationFrame(animationFrame), { once: true });
