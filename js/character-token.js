@@ -13,15 +13,14 @@
     Pink: { fill: '#9a4f78', light: '#d58dab', shadow: '#3d2131' }
   });
 
-  function selectedColor(color, trait) {
-    const pinkFlags = globalThis.SouldiersPinkSelection;
-    return color === 'Purple' && pinkFlags && pinkFlags[trait] ? 'Pink' : color;
+  function safeColor(value, fallback) {
+    return Object.prototype.hasOwnProperty.call(PALETTE, value) ? value : fallback;
   }
 
   function renderCharacterToken({ primaryColor = 'Red', secondaryColor = 'Blue' } = {}) {
     const id = `souldiers-token-${++tokenInstance}`;
-    const primary = PALETTE[Object.hasOwn(PALETTE, selectedColor(primaryColor, 'primaryColor')) ? selectedColor(primaryColor, 'primaryColor') : 'Red'];
-    const secondary = PALETTE[Object.hasOwn(PALETTE, selectedColor(secondaryColor, 'secondaryColor')) ? selectedColor(secondaryColor, 'secondaryColor') : 'Blue'];
+    const primary = PALETTE[safeColor(primaryColor, 'Red')];
+    const secondary = PALETTE[safeColor(secondaryColor, 'Blue')];
     return `
       <svg class="tactical-token" viewBox="0 0 120 120" role="presentation" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="--primary-fill:${primary.fill};--primary-light:${primary.light};--primary-shadow:${primary.shadow};--secondary-fill:${secondary.fill};--secondary-light:${secondary.light};--secondary-shadow:${secondary.shadow}">
         <defs>

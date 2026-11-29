@@ -32,7 +32,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Triggers are only the current square swatch—no text or disclosure arrow. */
+/* Color triggers remain compact swatches without text or disclosure arrows. */
 .character-preview .color-picker summary {
   display: grid;
   width: 36px;
@@ -64,10 +64,16 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Both menus use the same centered anchor and stay within the card/viewport. */
-.character-preview .kingdom-colors { position: relative; }
-.character-preview .color-picker { position: relative; overflow: visible; }
-.character-preview .color-picker > .picker-options {
+/* Both popups share one anchor at the center of the color row. */
+.character-preview .kingdom-colors {
+  position: relative;
+  isolation: isolate;
+}
+.character-preview .kingdom-colors > .color-picker {
+  position: static;
+  overflow: visible;
+}
+.character-preview .kingdom-colors > .color-picker > .picker-options {
   position: absolute;
   z-index: 30;
   top: calc(100% + 8px);
@@ -77,12 +83,12 @@
   justify-content: center;
   gap: 4px;
   width: 132px;
-  max-width: min(132px, calc(100vw - 32px));
+  max-width: min(132px, calc(100vw - 32px), 100%);
   box-sizing: border-box;
   margin: 0;
   transform: translateX(-50%);
 }
-.character-preview .color-picker[open] > .picker-options { display: grid; }
+.character-preview .kingdom-colors > .color-picker[open] > .picker-options { display: grid; }
 
 .character-preview .picker-options .choice {
   display: grid;
