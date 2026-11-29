@@ -19,7 +19,6 @@
   <body>
     <canvas id="spectralCanvas" aria-hidden="true"></canvas>
     <div class="atmosphere" aria-hidden="true"></div>
-
     <main class="game-shell">
       <section id="titleScreen" class="screen title-screen" aria-labelledby="gameTitle">
         <div class="title-block"><h1 id="gameTitle">SOULDIERS</h1></div>
@@ -31,9 +30,10 @@
           <h2 id="characterHeading" class="section-title">Create Your Character</h2>
           <div class="creation-layout">
             <div class="creation-controls">
-              <label class="field-label" for="characterName">Name</label>
-              <input id="characterName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Name your soul" />
-
+              <div class="name-field">
+                <label class="field-label" for="characterName">Name</label>
+                <input id="characterName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Name your soul" />
+              </div>
               <fieldset class="trait-group" data-trait="questionOne">
                 <legend>Question I</legend>
                 <div class="choice-row">
@@ -64,7 +64,6 @@
               <div id="character-token-preview" class="avatar-preview rank-prince" role="img" aria-label="Prince character token"></div>
               <h3 id="previewName" class="preview-name">Nameless Soul</h3>
               <p class="level-line">Level <span id="previewLevel">1</span></p>
-
               <div class="kingdom-colors" aria-label="Token colors">
                 <details class="color-picker" data-trait="primaryColor">
                   <summary><span class="picker-label">Primary</span><span class="swatch" data-color="Red" aria-hidden="true"></span></summary>
@@ -91,21 +90,12 @@
                   </div>
                 </details>
               </div>
-
               <section class="preview-attributes" aria-label="Character stats">
-                <h4>Primary</h4>
+                <h4>Primary Attributes</h4>
                 <dl class="stat-list primary-stat-list">
                   <div><dt>Strength</dt><dd id="statStrength">9</dd></div>
                   <div><dt>Agility</dt><dd id="statAgility">9</dd></div>
                   <div><dt>Intelligence</dt><dd id="statIntelligence">9</dd></div>
-                </dl>
-                <h4>Derived</h4>
-                <dl class="stat-list">
-                  <div><dt>HP</dt><dd id="statHp">90</dd></div>
-                  <div><dt>Attack</dt><dd id="statAttack">18</dd></div>
-                  <div><dt>Defense</dt><dd id="statDefense">18</dd></div>
-                  <div><dt>Attack Speed</dt><dd id="statAttackSpeed">9</dd></div>
-                  <div><dt>Critical Rate</dt><dd id="statCriticalRate">9%</dd></div>
                 </dl>
               </section>
             </aside>
@@ -126,7 +116,6 @@
         </div>
       </section>
     </main>
-
     <button id="resetSave" class="debug-reset" type="button">Reset Save (Debug)</button>
   </body>
 </html>

@@ -16,9 +16,9 @@
   const tokenPreview = document.getElementById('character-token-preview');
   const previewName = document.getElementById('previewName');
   const statElements = {
-    strength: document.getElementById('statStrength'), agility: document.getElementById('statAgility'), intelligence: document.getElementById('statIntelligence'),
-    hp: document.getElementById('statHp'), attack: document.getElementById('statAttack'), defense: document.getElementById('statDefense'),
-    attackSpeed: document.getElementById('statAttackSpeed'), criticalRate: document.getElementById('statCriticalRate')
+    strength: document.getElementById('statStrength'),
+    agility: document.getElementById('statAgility'),
+    intelligence: document.getElementById('statIntelligence')
   };
   const backButton = document.getElementById('backToTitle');
   const cancelCreation = document.getElementById('cancelCreation');
@@ -68,8 +68,9 @@
         button.classList.toggle('selected', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
-      const selectedColor = group.querySelector(`.choice[data-value="${colors[trait]}"] .swatch`);
-      if (selectedColor) group.querySelector('summary .swatch').dataset.color = colors[trait];
+      const summarySwatch = group.querySelector('summary .swatch');
+      if (summarySwatch && colors[trait]) summarySwatch.dataset.color = colors[trait];
+      if (group.matches('details')) group.open = false;
     });
     updatePreview();
   }
@@ -91,12 +92,11 @@
     const name = nameInput.value.trim() || 'Nameless Soul';
     const stats = calculateStats(1, 1, undefined, choices);
     previewName.textContent = name;
-    for (const [stat, element] of Object.entries(statElements)) {
-      element.textContent = stat === 'criticalRate' ? `${stats[stat]}%` : stats[stat];
-    }
+    for (const [stat, element] of Object.entries(statElements)) element.textContent = stats[stat];
     tokenPreview.setAttribute('aria-label', `${name}, Prince, ${colors.primaryColor} and ${colors.secondaryColor}`);
     tokenPreview.innerHTML = renderCharacterToken({ rank: 'Prince', primaryColor: colors.primaryColor, secondaryColor: colors.secondaryColor });
   }
+
   document.querySelectorAll('[data-trait]').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('.choice');
@@ -105,8 +105,8 @@
       if (trait === 'primaryColor' || trait === 'secondaryColor') {
         if (!COLORS.includes(button.dataset.value)) return;
         colors[trait] = button.dataset.value;
-        const previewSwatch = group.querySelector('summary .swatch');
-        if (previewSwatch) previewSwatch.dataset.color = button.dataset.value;
+        const swatch = group.querySelector('summary .swatch');
+        if (swatch) swatch.dataset.color = button.dataset.value;
         group.querySelectorAll('.choice').forEach((option) => {
           const selected = option === button;
           option.classList.toggle('selected', selected);
@@ -134,10 +134,9 @@
       name: nameInput.value.trim() || 'Nameless Soul', role: 'prince', unlocked: true,
       appearance: { ...colors }, choices: selectedChoices, level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
-    const firstSoldierChoices = randomFirstLifeChoices();
     const firstSoldier = createCharacterEntity({
       name: `${prince.name}'s Guard`, role: 'soldier', unlocked: true,
-      appearance: { ...colors }, choices: firstSoldierChoices, level: 1, xp: 0, soulLevel: 1, soulXp: 0
+      appearance: { ...colors }, choices: randomFirstLifeChoices(), level: 1, xp: 0, soulLevel: 1, soulXp: 0
     });
     const army = createArmyHierarchy(prince, firstSoldier);
     const save = {
@@ -178,7 +177,7 @@
     viewportHeight = Math.max(1, bounds.height || document.documentElement.clientHeight);
     canvas.width = Math.floor(viewportWidth * ratio); canvas.height = Math.floor(viewportHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(viewportWidth / 9))) }, () => createParticle(true));
+    particles = Array.from({ length: Math.min(42, Math.max(18, Math.floor(viewportWidth / 9)) }, () => createParticle(true));
   }
   function drawParticles(time = 0) {
     context.clearRect(0, 0, viewportWidth, viewportHeight);

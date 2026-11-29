@@ -6,6 +6,7 @@
   const MAX_SUBORDINATES = 3;
   const RANKS_BY_DISTANCE = Object.freeze(['Prince', 'Warden', 'Knight', 'Squire', 'Soldier']);
   const CHOICE_KEYS = Object.freeze(['questionOne', 'questionTwo', 'questionThree']);
+  const QUESTION_WEIGHTS = Object.freeze([1, 3, 9]);
 
   function normalizeChoices(choices = {}) {
     return Object.fromEntries(CHOICE_KEYS.map((key) => {
@@ -14,14 +15,16 @@
     }));
   }
 
-  // Each response independently selects a value on one primary-stat axis, yielding 27 unique triples.
+  // Each response routes its weighted point to the selected attribute. Base-3 positional
+  // weights preserve 27 distinguishable stat triples while keeping each question's choice axis.
   function primaryStatsFromChoices(choices = {}, baseStats = BASE_PRIMARY_STATS) {
     const selected = normalizeChoices(choices);
-    return {
-      strength: (Number(baseStats.strength) || 0) + selected.questionOne,
-      agility: (Number(baseStats.agility) || 0) + selected.questionTwo,
-      intelligence: (Number(baseStats.intelligence) || 0) + selected.questionThree
-    };
+    const values = { strength: Number(baseStats.strength) || 0, agility: Number(baseStats.agility) || 0, intelligence: Number(baseStats.intelligence) || 0 };
+    CHOICE_KEYS.forEach((key, index) => {
+      const target = ['strength', 'agility', 'intelligence'][selected[key] - 1];
+      values[target] += QUESTION_WEIGHTS[index];
+    });
+    return values;
   }
 
   function calculateStats(level = 1, soulLevel = 1, baseStats = BASE_PRIMARY_STATS, choices = {}) {
@@ -29,8 +32,7 @@
     const growth = progression - 1;
     const chosen = primaryStatsFromChoices(choices, baseStats);
     const primary = Object.fromEntries(Object.entries(chosen).map(([stat, value]) => [
-      stat,
-      Math.max(1, Math.round(value + (GROWTH_PER_LEVEL[stat] || 0) * growth))
+      stat, Math.max(1, Math.round(value + (GROWTH_PER_LEVEL[stat] || 0) * growth))
     ]));
     return {
       ...primary,
@@ -42,19 +44,7 @@
     };
   }
 
-  function createCharacterEntity({
-    id,
-    name = 'Nameless Soul',
-    role = 'soldier',
-    unlocked = true,
-    appearance = {},
-    choices = {},
-    level = 1,
-    xp = 0,
-    soulLevel = 1,
-    soulXp = 0,
-    baseStats = BASE_PRIMARY_STATS
-  } = {}) {
+  function createCharacterEntity({ id, name = 'Nameless Soul', role = 'soldier', unlocked = true, appearance = {}, choices = {}, level = 1, xp = 0, soulLevel = 1, soulXp = 0, baseStats = BASE_PRIMARY_STATS } = {}) {
     const safeLevel = Math.max(1, Number(level) || 1);
     const safeSoulLevel = Math.max(1, Number(soulLevel) || 1);
     const characterId = id || (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
@@ -62,7 +52,6 @@
       : `soul-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     const colors = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
     const safeChoices = normalizeChoices(choices);
-
     return {
       id: characterId,
       name: String(name).trim() || 'Nameless Soul',
@@ -84,10 +73,7 @@
   function randomFirstLifeChoices(random = Math.random) {
     return Object.fromEntries(CHOICE_KEYS.map((key) => [key, 1 + Math.floor(random() * 3)]));
   }
-
-  function rankForDistance(distance) {
-    return RANKS_BY_DISTANCE[Math.min(Math.max(0, distance), RANKS_BY_DISTANCE.length - 1)];
-  }
+  function rankForDistance(distance) { return RANKS_BY_DISTANCE[Math.min(Math.max(0, distance), RANKS_BY_DISTANCE.length - 1)]; }
   function createArmyNode(characterId, subordinateIds = []) {
     if (subordinateIds.length > MAX_SUBORDINATES) throw new RangeError(`An army unit can have at most ${MAX_SUBORDINATES} direct subordinates.`);
     return { characterId, subordinates: subordinateIds.map((id) => createArmyNode(id)) };
@@ -101,9 +87,5 @@
     if (firstSoldier.role === 'prince') throw new TypeError('A subordinate cannot outrank the prince.');
     return assignArmyRanks(createArmyNode(prince.id, [firstSoldier.id]));
   }
-
-  globalThis.SouldiersCharacter = Object.freeze({
-    createCharacterEntity, calculateStats, primaryStatsFromChoices, normalizeChoices, randomFirstLifeChoices,
-    createArmyHierarchy, createArmyNode, assignArmyRanks, rankForDistance, MAX_SUBORDINATES
-  });
+  globalThis.SouldiersCharacter = Object.freeze({ createCharacterEntity, calculateStats, primaryStatsFromChoices, normalizeChoices, randomFirstLifeChoices, createArmyHierarchy, createArmyNode, assignArmyRanks, rankForDistance, MAX_SUBORDINATES });
 })();
