@@ -1,0 +1,4 @@
+/* Title-only presentation cleanup: no emblem or subtitle spacing/artwork remains. */
+.title-screen .title-block { margin-bottom: clamp(42px,9vh,76px); }
+.title-screen .title-block .sigil,
+.title-screen .subtitle { display: none; }
