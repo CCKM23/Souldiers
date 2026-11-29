@@ -7,6 +7,7 @@
   const RANKS_BY_DISTANCE = Object.freeze(['Prince', 'Warden', 'Knight', 'Squire', 'Soldier']);
   const CHOICE_KEYS = Object.freeze(['questionOne', 'questionTwo', 'questionThree']);
   const STAT_BY_OPTION = Object.freeze(['strength', 'agility', 'intelligence']);
+  const KINGDOM_COLORS = Object.freeze(['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple', 'Pink']);
 
   function normalizeChoices(choices = {}) {
     return Object.fromEntries(CHOICE_KEYS.map((key) => {
@@ -15,7 +16,7 @@
     }));
   }
 
-  // Every answer adds exactly one point to the selected attribute, regardless of question.
+  // Each answer contributes exactly one point to the selected attribute.
   function primaryStatsFromChoices(choices = {}, baseStats = BASE_PRIMARY_STATS) {
     const selected = normalizeChoices(choices);
     const values = {
@@ -23,9 +24,7 @@
       agility: Number(baseStats.agility) || 0,
       intelligence: Number(baseStats.intelligence) || 0
     };
-    CHOICE_KEYS.forEach((key) => {
-      values[STAT_BY_OPTION[selected[key] - 1]] += 1;
-    });
+    CHOICE_KEYS.forEach((key) => { values[STAT_BY_OPTION[selected[key] - 1]] += 1; });
     return values;
   }
 
@@ -53,7 +52,6 @@
     const characterId = id || (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
       ? globalThis.crypto.randomUUID()
       : `soul-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
-    const colors = ['Red', 'Blue', 'Green', 'Yellow', 'White', 'Black', 'Purple'];
     const safeChoices = normalizeChoices(choices);
     return {
       id: characterId,
@@ -61,8 +59,8 @@
       role: String(role).toLowerCase(),
       unlocked: Boolean(unlocked),
       appearance: {
-        primaryColor: colors.includes(appearance.primaryColor) ? appearance.primaryColor : 'Red',
-        secondaryColor: colors.includes(appearance.secondaryColor) ? appearance.secondaryColor : 'Blue'
+        primaryColor: KINGDOM_COLORS.includes(appearance.primaryColor) ? appearance.primaryColor : 'Red',
+        secondaryColor: KINGDOM_COLORS.includes(appearance.secondaryColor) ? appearance.secondaryColor : 'Blue'
       },
       choices: safeChoices,
       stats: calculateStats(safeLevel, safeSoulLevel, baseStats, safeChoices),
@@ -76,19 +74,39 @@
   function randomFirstLifeChoices(random = Math.random) {
     return Object.fromEntries(CHOICE_KEYS.map((key) => [key, 1 + Math.floor(random() * 3)]));
   }
-  function rankForDistance(distance) { return RANKS_BY_DISTANCE[Math.min(Math.max(0, distance), RANKS_BY_DISTANCE.length - 1)]; }
+  function rankForDistance(distance) {
+    return RANKS_BY_DISTANCE[Math.min(Math.max(0, distance), RANKS_BY_DISTANCE.length - 1)];
+  }
   function createArmyNode(characterId, subordinateIds = []) {
-    if (subordinateIds.length > MAX_SUBORDINATES) throw new RangeError(`An army unit can have at most ${MAX_SUBORDINATES} direct subordinates.`);
+    if (subordinateIds.length > MAX_SUBORDINATES) {
+      throw new RangeError(`An army unit can have at most ${MAX_SUBORDINATES} direct subordinates.`);
+    }
     return { characterId, subordinates: subordinateIds.map((id) => createArmyNode(id)) };
   }
   function assignArmyRanks(node, distance = 0) {
     const depth = Math.max(0, Number(distance) || 0);
-    return { ...node, distanceFromPrince: depth, rank: rankForDistance(depth), subordinates: (node.subordinates || []).map((child) => assignArmyRanks(child, depth + 1)) };
+    return {
+      ...node,
+      distanceFromPrince: depth,
+      rank: rankForDistance(depth),
+      subordinates: (node.subordinates || []).map((child) => assignArmyRanks(child, depth + 1))
+    };
   }
   function createArmyHierarchy(prince, firstSoldier) {
     if (prince.role !== 'prince') throw new TypeError('The army root must be a prince.');
     if (firstSoldier.role === 'prince') throw new TypeError('A subordinate cannot outrank the prince.');
     return assignArmyRanks(createArmyNode(prince.id, [firstSoldier.id]));
   }
-  globalThis.SouldiersCharacter = Object.freeze({ createCharacterEntity, calculateStats, primaryStatsFromChoices, normalizeChoices, randomFirstLifeChoices, createArmyHierarchy, createArmyNode, assignArmyRanks, rankForDistance, MAX_SUBORDINATES });
+
+  globalThis.SouldiersCharacter = Object.freeze({
+    createCharacterEntity,
+    calculateStats,
+    primaryStatsFromChoices,
+    normalizeChoices,
+    randomFirstLifeChoices,
+    createArmyHierarchy,
+    createArmyNode,
+    assignArmyRanks,
+    colors: KINGDOM_COLORS
+  });
 })();
