@@ -64,7 +64,7 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Menus share a right-edge anchor and stay entirely inside the preview column. */
+/* Desktop menus stay attached to the preview and within its right edge. */
 .character-preview .kingdom-colors {
   position: relative;
   isolation: isolate;
@@ -141,9 +141,11 @@
   line-height: 1.4;
 }
 
-/* On narrow screens, put the popover in normal flow: it stays within the
-   preview column and expands the picker row instead of covering the stats. */
+/* Narrow layouts: put the popup in normal flow, and constrain every box to
+   the preview column. This prevents both viewport overflow and stat overlap. */
 @media (max-width: 600px) {
+  .creation-panel,
+  .creation-layout,
   .character-preview,
   .character-preview .kingdom-colors,
   .character-preview .color-picker {
@@ -151,10 +153,14 @@
     max-width: 100%;
     box-sizing: border-box;
   }
+  .character-preview {
+    overflow-x: clip;
+  }
   .character-preview .kingdom-colors {
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 8px;
+    width: 100%;
   }
   .character-preview .color-picker {
     position: relative;
