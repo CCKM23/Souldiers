@@ -64,7 +64,7 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Desktop menus stay attached to the preview and within its right edge. */
+/* One positioned row anchors either floating palette without changing layout. */
 .character-preview .kingdom-colors {
   position: relative;
   isolation: isolate;
@@ -141,8 +141,8 @@
   line-height: 1.4;
 }
 
-/* Narrow layouts: put the popup in normal flow, and constrain every box to
-   the preview column. This prevents both viewport overflow and stat overlap. */
+/* Preserve the horizontal button row on phones. Keep the palette absolute and
+   size it against the preview column, so it overlays without pushing stats. */
 @media (max-width: 600px) {
   .creation-panel,
   .creation-layout,
@@ -153,26 +153,26 @@
     max-width: 100%;
     box-sizing: border-box;
   }
-  .character-preview {
-    overflow-x: clip;
-  }
   .character-preview .kingdom-colors {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
     width: 100%;
   }
   .character-preview .color-picker {
-    position: relative;
-    width: 100%;
-    flex: none;
+    position: static;
+    width: auto;
+    flex: 0 1 110px;
   }
   .character-preview .color-picker > .picker-options {
-    position: static;
-    inset: auto;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
     width: min(132px, 100%);
     max-width: 100%;
-    margin: 8px auto 0;
+    margin: 0;
     transform: none;
     box-sizing: border-box;
   }
