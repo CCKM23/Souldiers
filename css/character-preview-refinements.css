@@ -64,29 +64,30 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Keep each palette anchored to its own trigger, within the preview card. */
-.character-preview .color-picker {
+/* Both menus share one center anchor in the card, independent of which swatch opened them. */
+.character-preview .kingdom-colors {
   position: relative;
+  isolation: isolate;
+}
+.character-preview .color-picker {
+  position: static;
   overflow: visible;
 }
 .character-preview .color-picker > .picker-options {
   position: absolute;
   z-index: 30;
   top: calc(100% + 8px);
-  left: 0;
+  right: auto;
+  left: 50%;
   display: none;
-  grid-template-columns: repeat(4, 30px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-content: center;
   gap: 4px;
   width: 132px;
-  max-width: min(132px, calc(100vw - 32px));
+  max-width: min(132px, calc(100% - 16px), calc(100vw - 32px));
   box-sizing: border-box;
   margin: 0;
-  transform: none;
-}
-.character-preview .color-picker[data-trait="secondaryColor"] > .picker-options {
-  right: 0;
-  left: auto;
+  transform: translateX(-50%);
 }
 .character-preview .color-picker[open] > .picker-options { display: grid; }
 
@@ -95,7 +96,7 @@
   display: grid;
   width: 30px;
   height: 30px;
-  min-width: 30px;
+  min-width: 0;
   min-height: 30px;
   margin: 0 auto;
   padding: 0;

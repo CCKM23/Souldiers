@@ -12,14 +12,18 @@
     Purple: { fill: '#60466e', light: '#967ba1', shadow: '#2d2038' },
     Pink: { fill: '#9a4f78', light: '#d58dab', shadow: '#3d2131' }
   });
+  const pinkChoiceByTrait = { primaryColor: false, secondaryColor: false };
+
   function safeColor(value, fallback) {
     return Object.prototype.hasOwnProperty.call(PALETTE, value) ? value : fallback;
   }
 
   function renderCharacterToken({ primaryColor = 'Red', secondaryColor = 'Blue' } = {}) {
     const id = `souldiers-token-${++tokenInstance}`;
-    const primary = PALETTE[safeColor(primaryColor, 'Red')];
-    const secondary = PALETTE[safeColor(secondaryColor, 'Blue')];
+    const primarySelection = pinkChoiceByTrait.primaryColor && primaryColor === 'Purple' ? 'Pink' : primaryColor;
+    const secondarySelection = pinkChoiceByTrait.secondaryColor && secondaryColor === 'Purple' ? 'Pink' : secondaryColor;
+    const primary = PALETTE[safeColor(primarySelection, 'Red')];
+    const secondary = PALETTE[safeColor(secondarySelection, 'Blue')];
     return `
       <svg class="tactical-token" viewBox="0 0 120 120" role="presentation" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="--primary-fill:${primary.fill};--primary-light:${primary.light};--primary-shadow:${primary.shadow};--secondary-fill:${secondary.fill};--secondary-light:${secondary.light};--secondary-shadow:${secondary.shadow}">
         <defs>
@@ -41,15 +45,15 @@
     const pickers = Array.from(document.querySelectorAll('.color-picker[data-trait]'));
     if (!pickers.length) return;
 
-    const pinkChoiceByTrait = { primaryColor: false, secondaryColor: false };
-    const pinkColors = {
-      fill: '#9a4f78', light: '#d58dab', shadow: '#3d2131'
-    };
+    globalThis.SouldiersPinkSelection = pinkChoiceByTrait;
 
-    // Add Pink to both existing palettes without replacing the existing controls.
+    // Add Pink only when it is missing; if markup already contains duplicates, keep one.
     for (const picker of pickers) {
       const options = picker.querySelector('.picker-options');
-      if (!options || options.querySelector('[data-value="Pink"]')) continue;
+      if (!options) continue;
+      const pinkChoices = Array.from(options.querySelectorAll('[data-value="Pink"]'));
+      pinkChoices.slice(1).forEach((choice) => choice.remove());
+      if (pinkChoices.length) continue;
       const trait = picker.dataset.trait === 'primaryColor' ? 'Primary' : 'Secondary';
       const button = document.createElement('button');
       button.type = 'button';
@@ -64,29 +68,6 @@
       swatch.setAttribute('aria-hidden', 'true');
       button.append(swatch);
       options.append(button);
-    }
-
-    // The existing app accepts only its original palette list. Bridge Pink through
-    // its color-selection handler, then restore Pink in the UI and token model.
-    const characterApi = globalThis.SouldiersCharacter;
-    if (characterApi && typeof characterApi.createCharacterEntity === 'function') {
-      const createEntity = characterApi.createCharacterEntity;
-      characterApi.createCharacterEntity = (options = {}) => {
-        const appearance = { ...(options.appearance || {}) };
-        if (pinkChoiceByTrait.primaryColor && appearance.primaryColor === 'Purple') appearance.primaryColor = 'Pink';
-        if (pinkChoiceByTrait.secondaryColor && appearance.secondaryColor === 'Purple') appearance.secondaryColor = 'Pink';
-        return createEntity({ ...options, appearance });
-      };
-    }
-    const tokenApi = globalThis.SouldiersCharacterToken;
-    if (tokenApi) {
-      const renderToken = tokenApi.renderCharacterToken;
-      tokenApi.renderCharacterToken = (colors = {}) => renderToken({
-        ...colors,
-        primaryColor: pinkChoiceByTrait.primaryColor && colors.primaryColor === 'Purple' ? 'Pink' : colors.primaryColor,
-        secondaryColor: pinkChoiceByTrait.secondaryColor && colors.secondaryColor === 'Purple' ? 'Pink' : colors.secondaryColor
-      });
-      tokenApi.colors = Object.freeze(Object.keys(PALETTE));
     }
 
     document.addEventListener('click', (event) => {
@@ -109,8 +90,9 @@
       const choice = target && typeof target.closest === 'function' ? target.closest('.picker-options .choice') : null;
       if (!choice) return;
       const trait = picker.dataset.trait;
-      if (choice.dataset.value === 'Pink') {
-        pinkChoiceByTrait[trait] = true;
+      pinkChoiceByTrait[trait] = choice.dataset.value === 'Pink';
+      if (pinkChoiceByTrait[trait]) {
+        // app.js handles Pink through its established Purple choice; restore Pink in the UI after it runs.
         choice.dataset.value = 'Purple';
         window.setTimeout(() => {
           choice.dataset.value = 'Pink';
@@ -121,16 +103,7 @@
           });
           const swatch = picker.querySelector('summary .swatch');
           if (swatch) swatch.dataset.color = 'Pink';
-          const preview = document.getElementById('character-token-preview');
-          if (preview && tokenApi) {
-            preview.innerHTML = tokenApi.renderCharacterToken({
-              primaryColor: pinkChoiceByTrait.primaryColor ? 'Pink' : picker.dataset.trait === 'primaryColor' ? 'Purple' : 'Red',
-              secondaryColor: pinkChoiceByTrait.secondaryColor ? 'Pink' : picker.dataset.trait === 'secondaryColor' ? 'Purple' : 'Blue'
-            });
-          }
         }, 0);
-      } else {
-        pinkChoiceByTrait[trait] = false;
       }
       pickers.forEach((entry) => { entry.open = false; });
     }, true);
