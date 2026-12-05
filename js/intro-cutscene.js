@@ -19,6 +19,8 @@
     '"I am."'
   ];
 
+  const FADE_MS = 460;
+  const FINAL_PAUSE_MS = 4800;
   const confirmButton = document.getElementById('confirmCharacter');
   const nameInput = document.getElementById('characterName');
   const characterScreen = document.getElementById('characterScreen');
@@ -39,25 +41,52 @@
   const progressElement = screen.querySelector('.intro-cutscene-progress');
   let lineIndex = 0;
   let isTransitioning = false;
+  let advanceTimer = 0;
+
+  function readingDuration(line) {
+    // Scale reading time by line length, clamped to a comfortable 2.5–3.5 sec.
+    return Math.max(2500, Math.min(3500, 2500 + Math.max(0, line.length - 30) * 35));
+  }
 
   function renderLine() {
     lineElement.textContent = lines[lineIndex];
     progressElement.textContent = `${lineIndex + 1} / ${lines.length}`;
   }
 
+  function startLineTimer() {
+    window.clearTimeout(advanceTimer);
+    const isFinalLine = lineIndex === lines.length - 1;
+    advanceTimer = window.setTimeout(advanceCutscene, isFinalLine ? FINAL_PAUSE_MS : readingDuration(lines[lineIndex]));
+  }
+
+  function revealCurrentLine() {
+    requestAnimationFrame(() => {
+      lineElement.classList.remove('is-transitioning');
+      window.setTimeout(() => {
+        if (screen.hidden) return;
+        isTransitioning = false;
+        startLineTimer();
+      }, FADE_MS);
+    });
+  }
+
   function startCutscene() {
     if (!nameInput.value.trim()) return;
+    window.clearTimeout(advanceTimer);
     lineIndex = 0;
-    isTransitioning = false;
+    isTransitioning = true;
     renderLine();
     characterScreen.hidden = true;
     journeyScreen.hidden = true;
     screen.hidden = false;
+    lineElement.classList.add('is-transitioning');
     advanceButton.focus({ preventScroll: true });
+    revealCurrentLine();
   }
 
   function advanceCutscene() {
     if (screen.hidden || isTransitioning) return;
+    window.clearTimeout(advanceTimer);
     isTransitioning = true;
     lineElement.classList.add('is-transitioning');
     window.setTimeout(() => {
@@ -69,23 +98,22 @@
       }
       lineIndex += 1;
       renderLine();
-      requestAnimationFrame(() => {
-        lineElement.classList.remove('is-transitioning');
-        window.setTimeout(() => { isTransitioning = false; }, 460);
-      });
-    }, 460);
+      revealCurrentLine();
+    }, FADE_MS);
   }
 
   // app.js saves the character synchronously in its earlier click handler.
-  // Start only after that handler has completed; validation's capture guard
-  // prevents this listener from running for blank names.
+  // Start after that handler; name validation blocks this for blank names.
   confirmButton.addEventListener('click', () => {
     if (!nameInput.value.trim()) return;
     window.setTimeout(startCutscene, 0);
   });
+
+  // Taps/clicks and keyboard activation are optional shortcuts; untouched
+  // playback continues automatically on the per-line timer.
   advanceButton.addEventListener('click', advanceCutscene);
   screen.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || event.key === 'ArrowRight' || event.key === ' ') {
       event.preventDefault();
       advanceCutscene();
     }
