@@ -53,14 +53,17 @@
       ? globalThis.crypto.randomUUID()
       : `soul-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
     const safeChoices = normalizeChoices(choices);
+    const pinkSelection = globalThis.SouldiersPinkSelection || {};
+    const primaryColor = pinkSelection.primaryColor && appearance.primaryColor === 'Purple' ? 'Pink' : appearance.primaryColor;
+    const secondaryColor = pinkSelection.secondaryColor && appearance.secondaryColor === 'Purple' ? 'Pink' : appearance.secondaryColor;
     return {
       id: characterId,
       name: String(name).trim() || 'Nameless Soul',
       role: String(role).toLowerCase(),
       unlocked: Boolean(unlocked),
       appearance: {
-        primaryColor: KINGDOM_COLORS.includes(appearance.primaryColor) ? appearance.primaryColor : 'Red',
-        secondaryColor: KINGDOM_COLORS.includes(appearance.secondaryColor) ? appearance.secondaryColor : 'Blue'
+        primaryColor: KINGDOM_COLORS.includes(primaryColor) ? primaryColor : 'Red',
+        secondaryColor: KINGDOM_COLORS.includes(secondaryColor) ? secondaryColor : 'Blue'
       },
       choices: safeChoices,
       stats: calculateStats(safeLevel, safeSoulLevel, baseStats, safeChoices),
