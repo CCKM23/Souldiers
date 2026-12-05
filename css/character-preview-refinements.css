@@ -64,10 +64,17 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* One positioned row anchors either floating palette without changing layout. */
+/* Both menus use the same contained anchor; the palette is always an overlay. */
 .character-preview .kingdom-colors {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
   min-width: 0;
 }
 .character-preview .color-picker {
@@ -141,8 +148,8 @@
   line-height: 1.4;
 }
 
-/* Preserve the horizontal button row on phones. Keep the palette absolute and
-   size it against the preview column, so it overlays without pushing stats. */
+/* On mobile keep both triggers on one row and anchor the floating popup to the
+   preview card. It overlays the stats without changing layout or page height. */
 @media (max-width: 600px) {
   .creation-panel,
   .creation-layout,
@@ -153,8 +160,13 @@
     max-width: 100%;
     box-sizing: border-box;
   }
+  .character-preview {
+    position: relative;
+    overflow-x: clip;
+  }
   .character-preview .kingdom-colors {
     flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: 8px;
