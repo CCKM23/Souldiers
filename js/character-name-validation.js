@@ -64,4 +64,10 @@
   nameInput.addEventListener('input', () => {
     nameInput.removeAttribute('aria-invalid');
   });
+
+  // Keep the cutscene modular while loading it from the already-included
+  // character validation script, so index.html and its existing screens stay intact.
+  const loader = document.createElement('script');
+  loader.src = new URL('./intro-cutscene-loader.js', document.currentScript.src).href;
+  document.head.append(loader);
 })();
