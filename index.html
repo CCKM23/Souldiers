@@ -16,6 +16,7 @@
     <script src="./js/character.js" defer></script>
     <script src="./js/character-token.js" defer></script>
     <script src="./js/app.js" defer></script>
+    <script src="./js/character-name-validation.js" defer></script>
   </head>
   <body>
     <canvas id="spectralCanvas" aria-hidden="true"></canvas>
@@ -66,7 +67,7 @@
 
             <aside class="character-preview" aria-live="polite" aria-label="Character token and attributes">
               <div id="character-token-preview" class="avatar-preview rank-prince" role="img" aria-label="Prince character token"></div>
-              <h3 id="previewName" class="preview-name">Nameless Soul</h3>
+              <h3 id="previewName" class="preview-name"></h3>
               <p class="level-line">Level <span id="previewLevel">1</span></p>
               <div class="kingdom-colors" aria-label="Token colors">
                 <details class="color-picker" data-trait="primaryColor">
