@@ -64,42 +64,46 @@
 }
 .character-preview .color-picker[open] summary { border-color: #e5edf5; }
 
-/* Both menus share one center anchor in the card, independent of which swatch opened them. */
+/* Menus share a right-edge anchor and stay entirely inside the preview column. */
 .character-preview .kingdom-colors {
   position: relative;
   isolation: isolate;
+  min-width: 0;
 }
 .character-preview .color-picker {
   position: static;
+  min-width: 0;
   overflow: visible;
 }
 .character-preview .color-picker > .picker-options {
   position: absolute;
   z-index: 30;
   top: calc(100% + 8px);
-  right: auto;
-  left: 50%;
+  right: 0;
+  left: auto;
   display: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  justify-content: center;
-  gap: 4px;
-  width: 132px;
-  max-width: min(132px, calc(100% - 16px), calc(100vw - 32px));
+  gap: 3px;
+  width: min(132px, 100%);
+  max-width: 100%;
   box-sizing: border-box;
   margin: 0;
-  transform: translateX(-50%);
+  padding: 4px;
+  transform: none;
+  overflow: hidden;
 }
 .character-preview .color-picker[open] > .picker-options { display: grid; }
 
-/* Align the selection frame directly with the colored square in each option. */
+/* Compact, shrinkable choice cells keep every swatch within the popup. */
 .character-preview .picker-options .choice {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 100%;
   min-width: 0;
-  min-height: 30px;
-  margin: 0 auto;
-  padding: 0;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 2px;
+  box-sizing: border-box;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 2px;
@@ -112,16 +116,27 @@
 }
 .character-preview .picker-options .choice .swatch {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  max-width: 100%;
   margin: 0;
+  box-sizing: border-box;
   border: 1px solid rgba(240,245,240,.62);
   border-radius: 2px;
   box-shadow: none;
 }
 .character-preview .picker-options .choice.selected .swatch {
   outline: 2px solid #e5edf5;
-  outline-offset: 2px;
+  outline-offset: 1px;
   box-shadow: 0 0 7px rgba(229,237,245,.45);
 }
 .swatch[data-color="Pink"] { background: #c65d91; }
+
+/* Keep the name placeholder in the requested all-caps presentation. */
+#characterName::placeholder { text-transform: uppercase; }
+.name-validation-message {
+  margin: 6px 0 0;
+  color: #ffb7bd;
+  font-size: .75rem;
+  line-height: 1.4;
+}
